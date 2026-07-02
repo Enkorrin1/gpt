@@ -9,7 +9,7 @@
     "build": "tsc -b && electron-vite build",
     "package": "npm run build && electron-builder",
     "typecheck": "tsc -b --pretty false",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests --pool=threads --maxWorkers=1"
   },
   "dependencies": {
     "@ai-dev/shared": "file:../../packages/shared",
@@ -41,6 +41,20 @@
     "files": [
       "out/**/*",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../agent",
+        "to": "agent",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**",
+          "!**/.pytest_cache/**",
+          "!**/.ruff_cache/**",
+          "!**/.venv/**",
+          "!**/tests/**"
+        ]
+      }
     ],
     "mac": {
       "target": ["dmg"],

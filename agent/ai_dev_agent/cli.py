@@ -19,6 +19,7 @@ def run(
     max_steps: int = typer.Option(8, "--max-steps", min=1, max=32),
     test_timeout_seconds: int = typer.Option(25, "--test-timeout-seconds", min=1, max=120),
     run_tests: bool = typer.Option(False, "--run-tests"),
+    permission_mode: str = typer.Option("review", "--permission-mode"),
 ) -> None:
     runtime = AgentRuntime(
         repo=repo,
@@ -28,6 +29,7 @@ def run(
         max_steps=max_steps,
         test_timeout_seconds=test_timeout_seconds,
         run_tests=run_tests,
+        permission_mode=permission_mode,
     )
     emit_jsonl(runtime.run())
 

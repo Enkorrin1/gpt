@@ -409,6 +409,39 @@ export async function pushGitBranch(repoPath: string, remoteName: string, branch
   await runGit(rootPath, ["push", "-u", safeRemoteName, `HEAD:refs/heads/${safeBranchName}`]);
 }
 
+async function localBranchExists(rootPath: string, branchName: string): Promise<boolean> {
+  const safeBranchName = validateBranchName(branchName);
+  try {
+    await runGit(rootPath, ["show-ref", "--verify", "--quiet", `refs/heads/${safeBranchName}`]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function createOrSwitchGitBranch(
+  repoPath: string,
+  branchName: string
+): Promise<{ repoPath: string; branchName: string; created: boolean }> {
+  const rootPath = await runGit(repoPath, ["rev-parse", "--show-toplevel"]);
+  const safeBranchName = validateBranchName(branchName);
+  await runGit(rootPath, ["check-ref-format", "--branch", safeBranchName]);
+
+  const currentBranch = await optionalGit(rootPath, ["branch", "--show-current"]);
+  if (currentBranch === safeBranchName) {
+    return { repoPath: rootPath, branchName: safeBranchName, created: false };
+  }
+
+  const exists = await localBranchExists(rootPath, safeBranchName);
+  await runGit(rootPath, exists ? ["switch", safeBranchName] : ["switch", "-c", safeBranchName]);
+
+  return {
+    repoPath: rootPath,
+    branchName: safeBranchName,
+    created: !exists
+  };
+}
+
 export async function commitGitChangedFiles(
   repoPath: string,
   files: GitChangedFile[],

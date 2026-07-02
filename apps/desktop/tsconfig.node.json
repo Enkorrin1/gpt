@@ -4,8 +4,7 @@
     "composite": true,
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": ["node", "electron"]
+    "types": ["node", "electron", "vitest"]
   },
   "include": ["electron", "electron.vite.config.ts"]
 }
-

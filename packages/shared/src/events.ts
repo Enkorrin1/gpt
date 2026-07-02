@@ -70,17 +70,93 @@ export interface AgentRunRecord {
   events: AgentEvent[];
 }
 
+export type AgentPermissionMode = "review" | "autopilot";
+
 export interface StartAgentRunRequest {
   repoPath: string;
   task: string;
   model: string;
   taskId?: string;
   runTests?: boolean;
+  permissionMode?: AgentPermissionMode;
 }
 
 export interface StartAgentRunResponse {
   runId: string;
   taskId: string;
+}
+
+export interface FileEditProposal {
+  proposalId: string;
+  runId: string;
+  repoPath: string;
+  filePath: string;
+  summary: string;
+  diff: string;
+  replacement: string;
+  baseContentSha256: string;
+  replacementSha256: string;
+  createdAt: string;
+  requiresApproval: true;
+  writesFile: false;
+}
+
+export interface ApplyFileEditProposalRequest {
+  runId: string;
+  proposalId: string;
+}
+
+export interface RejectFileEditProposalRequest {
+  runId: string;
+  proposalId: string;
+}
+
+export interface FileEditProposalActionResult {
+  runId: string;
+  proposalId: string;
+  repoPath: string;
+  filePath: string;
+  status: "applied" | "rejected";
+  updatedAt: string;
+  gitStatus?: GitStatusSummary;
+}
+
+export type ModelProviderId = "openai" | "anthropic" | "local";
+export type ProviderSecretSource = "environment" | "encrypted" | "missing";
+
+export interface ProviderAuthStatus {
+  provider: ModelProviderId;
+  configured: boolean;
+  source: ProviderSecretSource;
+  envVar?: string;
+  updatedAt?: string;
+}
+
+export interface PythonRuntimeStatus {
+  command: string;
+  available: boolean;
+  version?: string;
+  error?: string;
+}
+
+export interface ProviderSettingsSnapshot {
+  defaultProvider: ModelProviderId;
+  defaultModel: string;
+  modelRoute: string;
+  localBaseUrl?: string;
+  encryptionAvailable: boolean;
+  providers: ProviderAuthStatus[];
+  python: PythonRuntimeStatus;
+}
+
+export interface SaveProviderSettingsRequest {
+  defaultProvider: ModelProviderId;
+  defaultModel: string;
+  localBaseUrl?: string;
+  openaiApiKey?: string;
+  anthropicApiKey?: string;
+  clearOpenAIKey?: boolean;
+  clearAnthropicKey?: boolean;
 }
 
 export type GitChangedFileStatus = "modified" | "added" | "deleted" | "renamed" | "untracked" | "conflicted" | "unknown";
@@ -179,6 +255,64 @@ export interface CommitTaskResult {
   committedAt: string;
 }
 
+export interface CommitAndPushTaskRequest {
+  taskId: string;
+}
+
+export interface CommitAndPushTaskResult {
+  taskId: string;
+  repoPath: string;
+  branchName: string;
+  remoteName: string;
+  pushed: boolean;
+  pushedAt: string;
+  commit: CommitTaskResult | null;
+  gitStatus: GitStatusSummary;
+}
+
+export interface CreateTaskBranchRequest {
+  taskId: string;
+}
+
+export interface TaskBranchResult {
+  taskId: string;
+  repoPath: string;
+  branchName: string;
+  baseBranch?: string;
+  created: boolean;
+  switchedAt: string;
+}
+
+export type GitHubAuthSource = "environment" | "oauth";
+
+export interface GitHubAuthStatus {
+  configured: boolean;
+  source?: GitHubAuthSource;
+  accountLogin?: string;
+  scopes: string[];
+  updatedAt?: string;
+  oauthClientConfigured: boolean;
+  encryptionAvailable: boolean;
+}
+
+export interface GitHubDeviceFlowStartResult {
+  flowId: string;
+  userCode: string;
+  verificationUri: string;
+  expiresAt: string;
+  intervalSeconds: number;
+}
+
+export type GitHubDeviceFlowPollState = "pending" | "authorized" | "slowDown" | "expired" | "denied" | "error";
+
+export interface GitHubDeviceFlowPollResult {
+  flowId: string;
+  state: GitHubDeviceFlowPollState;
+  intervalSeconds: number;
+  message?: string;
+  authStatus?: GitHubAuthStatus;
+}
+
 export interface GitHubRepositorySummary {
   host: string;
   owner: string;
@@ -209,6 +343,7 @@ export interface GitHubPullRequestReadiness {
   htmlUrl?: string;
   headBranch?: string;
   baseBranch?: string;
+  suggestedBranch?: string;
   commitSha?: string;
   title: string;
   body: string;
@@ -234,6 +369,38 @@ export interface GitHubPullRequestRecord {
   headBranch: string;
   baseBranch: string;
   createdAt: string;
+}
+
+export type GitHubPullRequestChecksState = "success" | "failure" | "pending" | "error" | "unknown";
+export type GitHubPullRequestCheckKind = "status" | "checkRun";
+
+export interface GitHubPullRequestCheckSummary {
+  id: string;
+  kind: GitHubPullRequestCheckKind;
+  name: string;
+  state: GitHubPullRequestChecksState;
+  description?: string;
+  url?: string;
+  startedAt?: string;
+  completedAt?: string;
+}
+
+export interface GitHubPullRequestStatus {
+  taskId: string;
+  number: number;
+  url: string;
+  state: string;
+  draft: boolean;
+  headSha?: string;
+  mergeable?: boolean;
+  mergeableState?: string;
+  checksState: GitHubPullRequestChecksState;
+  statusesCount: number;
+  checkRunsCount: number;
+  failingChecksCount: number;
+  pendingChecksCount: number;
+  checks: GitHubPullRequestCheckSummary[];
+  checkedAt: string;
 }
 
 export const agentEventTypes: AgentEventType[] = [

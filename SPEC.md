@@ -33,8 +33,9 @@ Core promise:
 5. App starts the local Python agent.
 6. Agent streams structured execution events to the UI.
 7. User watches logs, tool calls, file changes, and status.
-8. User reviews the final diff.
-9. User commits changes and creates a GitHub draft PR.
+8. In `Review` mode, user applies proposed edits and reviews the final diff.
+9. In `Autopilot` mode, the agent can write repository files directly after explicit mode selection.
+10. User can commit/push through a button or chat command, then create a GitHub draft PR.
 
 ## 5. MVP Functional Requirements
 
@@ -56,9 +57,11 @@ Core promise:
 
 - Start the Python agent from Electron.
 - Pass repo path, task prompt, model route, and run ID.
+- Pass permission mode: `review` or `autopilot`.
 - Receive newline-delimited JSON events.
 - Surface stdout/stderr safely in the UI.
 - Stop/cancel an active run.
+- In `autopilot`, allow bounded direct file writes inside the selected repository.
 
 ### Live Execution Feed
 
@@ -90,6 +93,7 @@ Core promise:
 - Create a branch.
 - Commit approved changes.
 - Push branch.
+- Support one-step `Commit & Push` from the UI or chat commands such as `commit and push` / `коммит и пуш`.
 - Create a draft PR with generated title/body.
 - Show PR URL and basic status.
 
@@ -172,7 +176,7 @@ Core promise:
 
 - Local-first: code stays on the user's machine unless explicitly pushed.
 - Transparent: every agent action is visible as an event.
-- Approval-based: risky actions require user confirmation.
+- Mode-based automation: `Review` is approval-first; `Autopilot` can write and commit/push after explicit user selection or command.
 - Provider-flexible: model vendors are adapters, not hard-coded assumptions.
 - Practical: optimize for developer workflows, not marketing spectacle.
 
@@ -190,4 +194,3 @@ The UI should feel like a high-end desktop developer tool:
 - clear execution trace and diff-first workflows.
 
 Reference concept: [docs/assets/ui-concept.png](docs/assets/ui-concept.png).
-

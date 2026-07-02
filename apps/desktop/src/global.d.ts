@@ -1,21 +1,34 @@
 import type {
   AgentEvent,
   AgentRunRecord,
+  ApplyFileEditProposalRequest,
+  CommitAndPushTaskRequest,
+  CommitAndPushTaskResult,
   CommitDraftRecord,
   CommitTaskRequest,
   CommitTaskResult,
   CreatePullRequestRequest,
+  CreateTaskBranchRequest,
   CreateTaskRequest,
+  FileEditProposalActionResult,
   FileReviewRecord,
   GitFileDiff,
+  GitHubAuthStatus,
+  GitHubDeviceFlowPollResult,
+  GitHubDeviceFlowStartResult,
   GitHubPullRequestReadiness,
   GitHubPullRequestRecord,
+  GitHubPullRequestStatus,
   GitStatusSummary,
   ProjectRecord,
+  ProviderSettingsSnapshot,
+  RejectFileEditProposalRequest,
   SaveCommitDraftRequest,
+  SaveProviderSettingsRequest,
   SetFileReviewRequest,
   StartAgentRunRequest,
   StartAgentRunResponse,
+  TaskBranchResult,
   TaskRecord,
   UpsertProjectRequest
 } from "@ai-dev/shared";
@@ -37,9 +50,20 @@ interface DesktopApi {
   saveCommitDraft: (request: SaveCommitDraftRequest) => Promise<CommitDraftRecord>;
   getTaskCommit: (taskId: string) => Promise<CommitTaskResult | null>;
   commitTask: (request: CommitTaskRequest) => Promise<CommitTaskResult>;
+  commitAndPushTask: (request: CommitAndPushTaskRequest) => Promise<CommitAndPushTaskResult>;
+  createTaskBranch: (request: CreateTaskBranchRequest) => Promise<TaskBranchResult>;
   getPullRequest: (taskId: string) => Promise<GitHubPullRequestRecord | null>;
   getPullRequestReadiness: (taskId: string) => Promise<GitHubPullRequestReadiness>;
   createPullRequest: (request: CreatePullRequestRequest) => Promise<GitHubPullRequestRecord>;
+  getPullRequestStatus: (taskId: string) => Promise<GitHubPullRequestStatus | null>;
+  getGitHubAuthStatus: () => Promise<GitHubAuthStatus>;
+  startGitHubDeviceFlow: () => Promise<GitHubDeviceFlowStartResult>;
+  pollGitHubDeviceFlow: (flowId: string) => Promise<GitHubDeviceFlowPollResult>;
+  clearGitHubAuth: () => Promise<GitHubAuthStatus>;
+  getProviderSettings: () => Promise<ProviderSettingsSnapshot>;
+  saveProviderSettings: (request: SaveProviderSettingsRequest) => Promise<ProviderSettingsSnapshot>;
+  applyFileEditProposal: (request: ApplyFileEditProposalRequest) => Promise<FileEditProposalActionResult>;
+  rejectFileEditProposal: (request: RejectFileEditProposalRequest) => Promise<FileEditProposalActionResult>;
   startAgentRun: (request: StartAgentRunRequest) => Promise<StartAgentRunResponse>;
   stopAgentRun: () => Promise<boolean>;
   minimizeWindow: () => Promise<void>;

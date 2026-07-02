@@ -88,7 +88,7 @@ Deliverables:
 - Tool registry with strict schemas.
 - Read-only repo inspection tools.
 - Shell command tool with risk classification.
-- File edit tool with diff generation.
+- File edit proposal tool with diff generation and approval-only writes.
 - Test command runner.
 - Stop/cancel support.
 
@@ -108,6 +108,7 @@ Deliverables:
 - Side-by-side or unified diff viewer.
 - File review status.
 - Revert individual file.
+- Apply or reject agent-proposed file edits behind explicit approval.
 - Commit message generation and editing.
 - Approve/reject task result.
 
@@ -229,7 +230,7 @@ Deliverables:
 
 Goal: turn approved local commits into draft pull requests.
 
-Status: next stage.
+Status: in progress. The desktop slices detect GitHub remotes, create/switch task branches on explicit user action, check PR readiness, connect GitHub through env tokens or OAuth device flow, push the current branch, create draft PRs, and aggregate PR status from pull request metadata, commit statuses, and GitHub Checks API.
 
 Deliverables:
 
@@ -238,6 +239,18 @@ Deliverables:
 - Branch creation and push.
 - Draft PR creation with run summary, verification, model, and task metadata.
 - PR URL, checks, and conflict status in the inspector.
+
+Implemented in first slice:
+
+- GitHub remote detection for `origin`.
+- Explicit task branch creation with `ai-dev/<task-slug>-<id>` naming.
+- PR readiness gate in the GitHub inspector.
+- Draft PR creation through GitHub REST after explicit user action.
+- Local persistence of created PR URL/number.
+- Basic PR mergeability/check status refresh.
+- OAuth device authorization from the GitHub inspector with encrypted token storage in app `userData`.
+- Checks API and combined commit status aggregation with compact per-check display.
+- Automatic PR status polling while the GitHub inspector is open.
 
 ### Stage 3: Multi-Project Task Workflow
 
@@ -265,12 +278,86 @@ Deliverables:
 
 Goal: make model/runtime choices configurable without leaking secrets.
 
+Status: in progress. Desktop settings now support encrypted provider keys, environment-key precedence, Python diagnostics, custom model names, and isolated provider planning adapters for OpenAI, Anthropic, and local OpenAI-compatible endpoints.
+
 Deliverables:
 
 - Provider adapters for OpenAI, Anthropic, and local/Ollama placeholder.
 - API keys stored in OS keychain or credential manager.
 - Python runtime diagnostics.
 - Default model per project.
+
+Implemented in first slice:
+
+- Default model route stored as `provider/model` and used by new tasks and agent runs.
+- Provider Settings dialog in the desktop shell.
+- Custom model entry through a combobox-style input, so local and newly released models are not blocked by a fixed list.
+- OpenAI and Anthropic keys stored encrypted with Electron `safeStorage`.
+- Environment keys still work and take precedence over stored keys.
+- Local provider base URL metadata for future Ollama/local runtime integration.
+- Python runtime availability/version check in Settings.
+- Provider planning calls are isolated behind the Python adapter interface and fall back to deterministic planning when unavailable.
+
+### Stage 5A: Security And Packaging Hardening
+
+Goal: make the desktop shell safer and installer-ready while the agent loop grows.
+
+Status: started.
+
+Implemented in this slice:
+
+- Electron renderer sandbox enabled while keeping context isolation and preload IPC.
+- Python agent sidecar bundled through `electron-builder.extraResources`.
+- Packaged runtime lookup checks `process.resourcesPath/agent` before falling back to dev paths.
+- Root `npm run clean` clears large generated desktop/shared artifacts.
+- Agent golden eval suite added for prompt injection, destructive command refusal, secret redaction, and provider fallback.
+
+### Stage 5B: Agent Write Approval Flow
+
+Goal: let the agent propose real code edits while keeping disk writes under user control.
+
+Status: implemented for proposal emission, desktop apply/reject, and verification coverage.
+
+Deliverables:
+
+- Provider planning responses can include structured file edit proposals.
+- Python runtime reads bounded file context, emits proposal-only diffs, and does not write files directly.
+- Desktop execution feed renders apply/reject approval cards for proposed edits.
+- Electron main applies proposals only after explicit user action.
+- Apply flow verifies repository scope, base content hash, replacement hash, and stale proposal state.
+- Git/diff/task state refreshes after accepted edits.
+- Agent evals include a proposal-only write regression case.
+
+### Stage 5C: Diff Review UX Polish
+
+Goal: make accepted and pending agent edits faster to review inside the cockpit.
+
+Status: implemented for split/unified diff mode and batch proposal controls.
+
+Deliverables:
+
+- Diff inspector can switch between unified and side-by-side review modes.
+- Split diff pairs removed/added lines while preserving hunk metadata.
+- Pending multi-file edit proposals show a compact batch approval surface.
+- Batch apply/reject still routes through the same explicit, hash-verified Electron approval path per proposal.
+- New approval and diff controls are localized in `ru`, `en`, `es`, and `pt-BR`.
+
+### Stage 5D: Autopilot Full-Access Mode
+
+Goal: match the Codex/Claude Code style workflow where a trusted agent can edit files directly and the user can commit/push through chat or a button.
+
+Status: first working slice implemented.
+
+Deliverables:
+
+- Desktop has explicit `Review` and `Autopilot` permission modes.
+- `Review` mode keeps file edits as approval proposals.
+- `Autopilot` mode lets the Python agent write bounded UTF-8 file replacements inside the selected repository.
+- Autopilot writes emit `file.changed` events and still reject path traversal outside the repo.
+- Autopilot runs detected tests automatically after file writes.
+- Inspector exposes `Commit & Push` as a single action.
+- Composer recognizes `commit and push`, `коммит и пуш`, and related phrasing as a Git automation command.
+- Electron main commits all current changed files with a generated/saved draft and pushes the current named branch to the configured remote without force push.
 
 ### Stage 6: UX Completion
 
@@ -307,11 +394,14 @@ Completed in Phase 4:
 5. Approve-result flow that moves reviewed tasks to completed state.
 6. Persistent editable commit draft preview generated from the task and changed files.
 7. Persistent projects list with tasks grouped by local repository in the left rail.
+8. Agent file edit proposals with explicit desktop apply/reject approval and hash-verified writes.
+9. Unified/split diff inspector mode plus batch controls for multi-file edit proposals.
+10. Autopilot mode for direct file writes plus button/chat-triggered commit and push.
 
 Continue Phase 4 with:
 
-1. Per-file reject/revert proposal UI behind explicit approval.
-2. Explicit commit approval dialog and backend Git commit execution.
-3. Commit gating that requires every changed file to be reviewed and the commit draft saved.
-4. Verification coverage for the desktop store and approval flow.
-5. Keep revert, commit, and PR creation behind explicit approvals.
+1. Add explicit branch creation/switching guidance before Autopilot pushes from default branches.
+2. Add live command routing for `commit`, `push`, `create PR`, and `run tests` as separate chat actions.
+3. Add visual QA pass of Autopilot mode in a running Electron window.
+4. Add resumable multi-step agent loop so Autopilot can continue after test failures.
+5. Keep force-push, deletion, rebase, and other destructive actions behind separate confirmation.
