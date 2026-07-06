@@ -61,6 +61,7 @@ import type {
   TaskRecord
 } from "@ai-dev/shared";
 import { isCommitAndPushPrompt } from "./automationCommands";
+import { getResumableRunState } from "./agentResume";
 
 type RightTab = "diff" | "github";
 type DiffViewMode = "unified" | "split";
@@ -392,14 +393,23 @@ interface ProjectTreeItem {
 function eventToTimelineItem(event: AgentEvent): TimelineItem {
   const date = new Date(event.ts);
   const time = Number.isNaN(date.getTime()) ? "--:--:--" : date.toLocaleTimeString([], { hour12: false });
-  const kind = event.type === "command.output" ? "run" : event.type === "assistant.delta" ? "reasoning" : event.type === "task.completed" ? "final" : "agent";
+  const payload = asRecord(event.payload);
+  const status = typeof payload?.status === "string" ? payload.status : undefined;
+  const kind =
+    event.type === "command.output"
+      ? "run"
+      : event.type === "assistant.delta"
+        ? "reasoning"
+        : event.type === "task.completed" || status === "blocked" || status === "needs_user_action"
+          ? "final"
+          : "agent";
 
   return {
     id: event.id,
     time,
     kind,
-    title: event.type,
-    detail: event.message,
+    title: status ? `${event.type}: ${status}` : event.type,
+    detail: event.message ?? (typeof payload?.nextAction === "string" ? payload.nextAction : undefined),
     terminal: event.type === "command.output" && event.message ? [event.message] : undefined
   };
 }
@@ -1006,6 +1016,10 @@ export function App() {
   }, [activeRunEvents, activeTask?.id, isDemoPreview]);
   const pendingTestApproval = useMemo(() => getPendingTestApproval(activeRunEvents), [activeRunEvents]);
   const pendingEditApprovals = useMemo(() => getPendingEditApprovals(activeRunEvents), [activeRunEvents]);
+  const resumableRunState = useMemo(() => getResumableRunState(activeRunEvents), [activeRunEvents]);
+  const showResumeState = activeTask?.status === "blocked" || Boolean(resumableRunState);
+  const resumePrompt = resumableRunState?.resumePrompt ?? t("resume.blockedHint");
+  const resumeReason = resumableRunState?.resumeReason ?? t("resume.unknownReason");
   const repoLabel = gitStatus?.isGitRepo ? gitStatus.repoName : repoLabelFromPath(repoPath) || t("repo.notSelected");
   const branchLabel = gitStatus?.isGitRepo ? gitStatus.branch : isDemoPreview ? "feature/enable-oauth" : t("repo.noBranch");
   const visibleChangedFiles = useMemo(() => {
@@ -2036,6 +2050,23 @@ export function App() {
             ) : (
               <div className="timeline-empty">{t("feed.noEvents")}</div>
             )}
+            {showResumeState ? (
+              <section className={`resume-card ${resumableRunState?.canResume ? "resumable" : "blocked"}`}>
+                <div className="resume-icon">
+                  <Workflow size={16} />
+                </div>
+                <div className="resume-content">
+                  <strong>{resumableRunState?.canResume ? t("resume.resumableTitle") : t("resume.blockedTitle")}</strong>
+                  <p>{resumePrompt}</p>
+                  <span>{t("resume.reason", { reason: resumeReason })}</span>
+                </div>
+                {resumableRunState?.canResume ? (
+                  <button className="resume-action" type="button" disabled title={t("resume.unavailableHint")}>
+                    {t("resume.continueAction")}
+                  </button>
+                ) : null}
+              </section>
+            ) : null}
             {pendingTestApproval ? (
               <TestApprovalCard
                 approval={pendingTestApproval}
@@ -2321,6 +2352,22 @@ export function App() {
                   <span>{t("review.progress", { reviewed: reviewedChangedCount, total: totalChangedFiles })}</span>
                 </div>
               </div>
+
+              {showResumeState ? (
+                <div className={`check-card resume-gate ${resumableRunState?.canResume ? "resumable" : "blocked"}`}>
+                  <Workflow size={20} />
+                  <div>
+                    <strong>{resumableRunState?.canResume ? t("resume.resumableTitle") : t("resume.blockedTitle")}</strong>
+                    <span>{resumePrompt}</span>
+                    {resumableRunState?.continuationId ? <small>{t("resume.continuation", { id: resumableRunState.continuationId })}</small> : null}
+                  </div>
+                  {resumableRunState?.canResume ? (
+                    <button type="button" disabled title={t("resume.unavailableHint")}>
+                      {t("resume.continueAction")}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
 
               {resultApprovalError ? <div className="review-error">{resultApprovalError}</div> : null}
 

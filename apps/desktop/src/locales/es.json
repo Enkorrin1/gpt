@@ -197,6 +197,16 @@
     "noBranch": "Sin rama",
     "notSelected": "Selecciona un repositorio"
   },
+  "resume": {
+    "blockedHint": "La ejecución está bloqueada y necesita entrada del usuario antes de continuar.",
+    "blockedTitle": "Ejecución bloqueada",
+    "continuation": "Continuación {{id}}",
+    "continueAction": "Continuar",
+    "reason": "Motivo: {{reason}}",
+    "resumableTitle": "Lista para continuar",
+    "unavailableHint": "La reanudación de la ejecución aún no está conectada en este corte; por ahora agrega instrucciones en el campo de tarea.",
+    "unknownReason": "bloqueada"
+  },
   "review": {
     "allReviewed": "Todos los archivos revisados",
     "approveBlocked": "Revisa cada archivo modificado antes de aprobar esta tarea.",

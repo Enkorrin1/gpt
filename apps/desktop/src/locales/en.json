@@ -197,6 +197,16 @@
     "noBranch": "No branch",
     "notSelected": "Select a repository"
   },
+  "resume": {
+    "blockedHint": "The run is blocked and needs user input before it can continue.",
+    "blockedTitle": "Run blocked",
+    "continuation": "Continuation {{id}}",
+    "continueAction": "Continue",
+    "reason": "Reason: {{reason}}",
+    "resumableTitle": "Ready to continue",
+    "unavailableHint": "Resume execution is not wired in this slice; add instructions in the task input for now.",
+    "unknownReason": "blocked"
+  },
   "review": {
     "allReviewed": "All files reviewed",
     "approveBlocked": "Review every changed file before approving this task.",
