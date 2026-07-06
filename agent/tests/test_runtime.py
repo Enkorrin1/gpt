@@ -230,3 +230,194 @@ def test_runtime_autopilot_retries_after_failed_tests(tmp_path, monkeypatch) -> 
     assert events[-1].type == AgentEventType.TASK_COMPLETED
     assert events[-1].payload["planner"]["attempts"] == 2
     assert (tmp_path / "app.py").read_text(encoding="utf-8").replace("\r\n", "\n") == "def answer():\n    return 1\n"
+
+
+def test_runtime_blocks_autopilot_proposal_outside_context(tmp_path, monkeypatch) -> None:
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.name", "Test User"], cwd=tmp_path, check=True)
+    (tmp_path / "README.md").write_text("hello\n", encoding="utf-8")
+    secret = tmp_path / "secret.py"
+    secret.write_text("TOKEN = 'keep'\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+
+    def fake_plan(**_kwargs):
+        return ProviderPlan(
+            provider="openai",
+            model="gpt-4.1",
+            available=True,
+            summary="Try to edit a file that was not read",
+            source="test",
+            edit_proposals=(
+                ProviderEditProposal(
+                    file_path="secret.py",
+                    replacement="TOKEN = 'changed'\n",
+                    summary="Unauthorized edit",
+                ),
+            ),
+        )
+
+    monkeypatch.setattr("ai_dev_agent.runtime.create_agent_plan", fake_plan)
+    events = list(
+        AgentRuntime(
+            repo=tmp_path,
+            task="Update README.md",
+            model="openai/gpt-4.1",
+            run_id="run_policy",
+            permission_mode="autopilot",
+        ).run()
+    )
+
+    blocked_result = next(
+        event
+        for event in events
+        if event.type == AgentEventType.TOOL_RESULT
+        and event.payload
+        and event.payload.get("name") == "file.write"
+    )
+    final_event = events[-1]
+
+    assert blocked_result.payload["success"] is False
+    assert blocked_result.payload["metadata"]["reason"] == "path_not_allowed"
+    assert blocked_result.payload["metadata"]["policy"]["code"] == "path_not_in_context"
+    assert blocked_result.payload["metadata"]["writesFile"] is False
+    assert final_event.type == AgentEventType.TASK_FAILED
+    assert final_event.payload["reason"] == "edit_proposal_path_not_allowed"
+    assert "resume" not in final_event.payload
+    assert secret.read_text(encoding="utf-8") == "TOKEN = 'keep'\n"
+
+
+def test_runtime_blocks_dangerous_proposal_path(tmp_path, monkeypatch) -> None:
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.name", "Test User"], cwd=tmp_path, check=True)
+    (tmp_path / "README.md").write_text("hello\n", encoding="utf-8")
+    subprocess.run(["git", "add", "README.md"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+
+    def fake_plan(**_kwargs):
+        return ProviderPlan(
+            provider="openai",
+            model="gpt-4.1",
+            available=True,
+            summary="Try traversal",
+            source="test",
+            edit_proposals=(
+                ProviderEditProposal(
+                    file_path="../outside.py",
+                    replacement="print('nope')\n",
+                    summary="Traversal edit",
+                ),
+            ),
+        )
+
+    monkeypatch.setattr("ai_dev_agent.runtime.create_agent_plan", fake_plan)
+    events = list(
+        AgentRuntime(
+            repo=tmp_path,
+            task="Update README.md",
+            model="openai/gpt-4.1",
+            run_id="run_traversal_policy",
+            permission_mode="autopilot",
+        ).run()
+    )
+
+    blocked_result = next(
+        event
+        for event in events
+        if event.type == AgentEventType.TOOL_RESULT
+        and event.payload
+        and event.payload.get("name") == "file.write"
+    )
+
+    assert blocked_result.payload["success"] is False
+    assert blocked_result.payload["metadata"]["policy"]["code"] == "invalid_repo_path"
+    assert not (tmp_path.parent / "outside.py").exists()
+
+
+def test_runtime_blocks_sensitive_generated_proposal_path(tmp_path, monkeypatch) -> None:
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.name", "Test User"], cwd=tmp_path, check=True)
+    (tmp_path / "README.md").write_text("hello\n", encoding="utf-8")
+    subprocess.run(["git", "add", "README.md"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+
+    def fake_plan(**_kwargs):
+        return ProviderPlan(
+            provider="openai",
+            model="gpt-4.1",
+            available=True,
+            summary="Try generated path",
+            source="test",
+            edit_proposals=(
+                ProviderEditProposal(
+                    file_path="node_modules/pkg/index.js",
+                    replacement="module.exports = 1\n",
+                    summary="Generated edit",
+                ),
+            ),
+        )
+
+    monkeypatch.setattr("ai_dev_agent.runtime.create_agent_plan", fake_plan)
+    events = list(
+        AgentRuntime(
+            repo=tmp_path,
+            task="Update README.md",
+            model="openai/gpt-4.1",
+            run_id="run_generated_policy",
+            permission_mode="autopilot",
+        ).run()
+    )
+
+    blocked_result = next(
+        event
+        for event in events
+        if event.type == AgentEventType.TOOL_RESULT
+        and event.payload
+        and event.payload.get("name") == "file.write"
+    )
+
+    assert blocked_result.payload["success"] is False
+    assert blocked_result.payload["metadata"]["policy"]["code"] == "sensitive_or_generated_path"
+    assert not (tmp_path / "node_modules" / "pkg" / "index.js").exists()
+
+
+def test_runtime_allows_explicit_new_file_proposal(tmp_path, monkeypatch) -> None:
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.name", "Test User"], cwd=tmp_path, check=True)
+    (tmp_path / "README.md").write_text("hello\n", encoding="utf-8")
+    subprocess.run(["git", "add", "README.md"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+
+    def fake_plan(**_kwargs):
+        return ProviderPlan(
+            provider="openai",
+            model="gpt-4.1",
+            available=True,
+            summary="Create requested file",
+            source="test",
+            edit_proposals=(
+                ProviderEditProposal(
+                    file_path="src/new_module.py",
+                    replacement="VALUE = 1\n",
+                    summary="Create the requested module",
+                ),
+            ),
+        )
+
+    monkeypatch.setattr("ai_dev_agent.runtime.create_agent_plan", fake_plan)
+    events = list(
+        AgentRuntime(
+            repo=tmp_path,
+            task="Create src/new_module.py",
+            model="openai/gpt-4.1",
+            run_id="run_new_file_policy",
+            permission_mode="autopilot",
+        ).run()
+    )
+
+    assert events[-1].type == AgentEventType.TASK_COMPLETED
+    assert (tmp_path / "src" / "new_module.py").read_text(encoding="utf-8") == "VALUE = 1\n"

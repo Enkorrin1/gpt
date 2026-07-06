@@ -9,7 +9,7 @@ from pathlib import Path
 from ai_dev_agent.events import AgentEvent, AgentEventType, AgentProgressStatus, make_event, redact_secrets
 from ai_dev_agent.providers import create_agent_plan, parse_model_route
 from ai_dev_agent.tools.contracts import CommandResult, ToolCall, ToolResult, ToolRisk
-from ai_dev_agent.tools.file_tools import build_edit_proposal, read_text_file, write_text_file
+from ai_dev_agent.tools.file_tools import build_edit_proposal, read_text_file, validate_repo_file, write_text_file
 from ai_dev_agent.tools.git_tools import get_diff_stat, get_git_summary
 from ai_dev_agent.tools.registry import list_tool_definitions
 from ai_dev_agent.tools.test_tools import describe_test_detection, run_detected_tests
@@ -154,8 +154,56 @@ class AgentRuntime:
                 },
             )
 
+            edit_proposals = list(planner_result.edit_proposals[:3])
+            policy_errors = [
+                (provider_proposal, error)
+                for provider_proposal in edit_proposals
+                if (error := _validate_edit_proposal_path(self.repo, self.task, file_contexts, provider_proposal.file_path))
+                is not None
+            ]
+            if policy_errors:
+                for provider_proposal, error in policy_errors:
+                    tool_name = "file.write" if self.permission_mode == "autopilot" else "file.edit_proposal"
+                    yield self._tool_call(
+                        tool_name,
+                        {
+                            "repo": str(self.repo),
+                            "filePath": provider_proposal.file_path,
+                            "summary": provider_proposal.summary,
+                            "attempt": attempt,
+                        },
+                        ToolRisk.WRITE,
+                    )
+                    yield self._tool_result(
+                        ToolResult(
+                            name=tool_name,
+                            success=False,
+                            summary=f"Blocked edit proposal for {provider_proposal.file_path}",
+                            risk=ToolRisk.WRITE,
+                            metadata={
+                                "filePath": provider_proposal.file_path,
+                                "attempt": attempt,
+                                "reason": "path_not_allowed",
+                                "policy": error,
+                                "writesFile": False,
+                            },
+                        )
+                    )
+                tests_unresolved = True
+                blocked_reason = "edit_proposal_path_not_allowed"
+                yield self._status_event(
+                    AgentProgressStatus.BLOCKED,
+                    "Edit proposal path policy blocked this run",
+                    {
+                        "attempt": attempt,
+                        "reason": "edit_proposal_path_not_allowed",
+                        "nextAction": "Mention the intended new file path explicitly or choose an existing context file.",
+                    },
+                )
+                break
+
             wrote_files: list[dict[str, object]] = []
-            for provider_proposal in planner_result.edit_proposals[:3]:
+            for provider_proposal in edit_proposals:
                 tool_name = "file.write" if self.permission_mode == "autopilot" else "file.edit_proposal"
                 yield self._tool_call(
                     tool_name,
@@ -392,20 +440,29 @@ class AgentRuntime:
         final_planner_result = planner_results[-1]
         if tests_unresolved:
             final_blocked_reason = blocked_reason or "tests_failed"
+            blocked_message = (
+                "Autopilot is blocked by edit proposal path policy"
+                if final_blocked_reason == "edit_proposal_path_not_allowed"
+                else "Autopilot is blocked after failed tests"
+            )
             yield self._status_event(
                 AgentProgressStatus.BLOCKED,
-                "Autopilot is blocked after failed tests",
+                blocked_message,
                 {
                     "reason": final_blocked_reason,
                     "attempt": len(planner_results),
-                    "nextAction": "Review test output or continue with additional instructions.",
+                    "nextAction": (
+                        "Mention the intended new file path explicitly or choose an existing context file."
+                        if final_blocked_reason == "edit_proposal_path_not_allowed"
+                        else "Review test output or continue with additional instructions."
+                    ),
                     "test": test_result.model_dump(mode="json") if test_result else None,
                 },
             )
             yield make_event(
                 run_id=self.run_id,
                 event_type=AgentEventType.TASK_FAILED,
-                message="Autopilot is blocked after failed tests",
+                message=blocked_message,
                 payload={
                     "changedFiles": final_diff_stat.get("fileCount", 0),
                     "testsPassed": _test_passed(test_result) if test_result else None,
@@ -594,6 +651,97 @@ def _compact_test_result(result: CommandResult | None) -> dict[str, object] | No
     }
 
 
+ALLOWED_NEW_FILE_EXTENSIONS = {
+    ".css",
+    ".html",
+    ".js",
+    ".json",
+    ".jsx",
+    ".md",
+    ".py",
+    ".toml",
+    ".ts",
+    ".tsx",
+    ".yaml",
+    ".yml",
+}
+BLOCKED_PATH_PARTS = {
+    ".git",
+    ".hg",
+    ".svn",
+    "__pycache__",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages",
+    "vendor",
+}
+SENSITIVE_FILE_NAMES = {
+    ".env",
+    ".env.local",
+    ".npmrc",
+    ".pypirc",
+    "id_rsa",
+    "id_dsa",
+    "known_hosts",
+}
+
+
+def _validate_edit_proposal_path(
+    repo: Path,
+    task: str,
+    file_contexts: list[dict[str, object]],
+    file_path: str,
+) -> dict[str, object] | None:
+    try:
+        candidate = validate_repo_file(repo, file_path)
+    except ValueError as error:
+        return {"code": "invalid_repo_path", "message": str(error)}
+
+    normalized = candidate.relative_to(repo.resolve()).as_posix()
+    path_parts = set(candidate.relative_to(repo.resolve()).parts)
+    if _is_sensitive_or_generated_path(normalized, path_parts):
+        return {
+            "code": "sensitive_or_generated_path",
+            "message": "Edit proposals cannot target sensitive or generated paths.",
+            "normalizedPath": normalized,
+        }
+
+    context_by_path = {
+        str(context.get("path")).replace("\\", "/").strip().lstrip("./"): context
+        for context in file_contexts
+        if isinstance(context.get("path"), str)
+    }
+    context = context_by_path.get(normalized)
+    if context and context.get("exists") is True:
+        return None
+
+    mentioned_paths = set(_extract_mentioned_files(task))
+    if not candidate.exists() and normalized in mentioned_paths and candidate.suffix.lower() in ALLOWED_NEW_FILE_EXTENSIONS:
+        return None
+
+    return {
+        "code": "path_not_in_context",
+        "message": (
+            "Edit proposals must target an existing file that was read into context, "
+            "or a new file path explicitly mentioned in the task."
+        ),
+        "normalizedPath": normalized,
+    }
+
+
+def _is_sensitive_or_generated_path(normalized: str, path_parts: set[str]) -> bool:
+    lowered_parts = {part.lower() for part in path_parts}
+    if lowered_parts & BLOCKED_PATH_PARTS:
+        return True
+
+    lowered_name = Path(normalized).name.lower()
+    if lowered_name in SENSITIVE_FILE_NAMES:
+        return True
+
+    return any(part.startswith(".") and part != ".github" for part in lowered_parts)
+
+
 def _select_candidate_files(repo: Path, task: str, diff_stat: dict[str, object]) -> list[str]:
     candidates: list[str] = []
     changed_files = diff_stat.get("changedFiles")
@@ -602,8 +750,7 @@ def _select_candidate_files(repo: Path, task: str, diff_stat: dict[str, object])
             if isinstance(file, dict) and isinstance(file.get("path"), str):
                 candidates.append(file["path"])
 
-    mentioned = re.findall(r"[\w./\\-]+\.(?:py|ts|tsx|js|jsx|json|md|css|html|yml|yaml|toml)", task)
-    candidates.extend(path.replace("\\", "/") for path in mentioned)
+    candidates.extend(_extract_mentioned_files(task))
 
     for fallback in ("README.md", "package.json", "pyproject.toml"):
         if (repo / fallback).exists():
@@ -616,3 +763,13 @@ def _select_candidate_files(repo: Path, task: str, diff_stat: dict[str, object])
             unique.append(normalized)
 
     return unique[:4]
+
+
+def _extract_mentioned_files(task: str) -> list[str]:
+    mentioned = re.findall(r"[\w./\\-]+\.(?:py|ts|tsx|js|jsx|json|md|css|html|yml|yaml|toml)", task)
+    unique: list[str] = []
+    for path in mentioned:
+        normalized = path.replace("\\", "/").strip().lstrip("./")
+        if normalized and normalized not in unique:
+            unique.append(normalized)
+    return unique
