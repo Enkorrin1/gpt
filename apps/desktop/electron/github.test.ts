@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GitStatusSummary, TaskRecord } from "@ai-dev/shared";
-import { buildTaskBranchName, getGitHubPullRequestStatus, parseGitHubRepository } from "./github";
+import { buildPullRequestReadiness, buildTaskBranchName, getGitHubPullRequestStatus, parseGitHubRepository } from "./github";
 
 const originalGitHubToken = process.env.GITHUB_TOKEN;
 
@@ -80,6 +80,45 @@ describe("buildTaskBranchName", () => {
     };
 
     expect(buildTaskBranchName(task)).toBe("ai-dev/add-github-oauth-pr-flow-89abcdef");
+  });
+});
+
+describe("buildPullRequestReadiness", () => {
+  it("requires a task branch when the current branch is the base branch", () => {
+    const task: TaskRecord = {
+      id: "task_01234567-89ab-cdef",
+      title: "Add GitHub OAuth",
+      repoPath: "D:/work/example",
+      repoName: "example",
+      model: "gpt-4.1",
+      status: "done",
+      createdAt: "2026-07-01T00:00:00.000Z",
+      updatedAt: "2026-07-01T00:00:00.000Z"
+    };
+
+    const readiness = buildPullRequestReadiness({
+      task,
+      gitStatus: {
+        ...gitStatusWithRemote("https://github.com/acme/webapp.git"),
+        branch: "main"
+      },
+      taskCommit: {
+        taskId: task.id,
+        repoPath: task.repoPath,
+        commitSha: "abc123",
+        subject: "Add GitHub OAuth",
+        body: "",
+        committedFiles: ["apps/desktop/src/App.tsx"],
+        committedAt: "2026-07-01T00:00:00.000Z"
+      },
+      draft: null,
+      baseBranch: "main",
+      headSha: "abc123"
+    });
+
+    expect(readiness.isReady).toBe(false);
+    expect(readiness.blockers).toContain("defaultBranch");
+    expect(readiness.suggestedBranch).toBe("ai-dev/add-github-oauth-89abcdef");
   });
 });
 

@@ -1,6 +1,6 @@
 import type { AgentEvent } from "@ai-dev/shared";
 
-export type TaskStatus = "queued" | "running" | "review" | "done" | "failed";
+export type TaskStatus = "queued" | "running" | "blocked" | "review" | "done" | "failed";
 
 export interface TaskCard {
   id: string;
@@ -23,4 +23,3 @@ export interface RunState {
   events: AgentEvent[];
   isRunning: boolean;
 }
-

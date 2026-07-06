@@ -260,6 +260,10 @@ export class TaskStore {
     this.backfillProjectsFromTasks();
   }
 
+  close(): void {
+    this.database.close();
+  }
+
   listProjects(): ProjectRecord[] {
     const rows = this.database
       .prepare("SELECT * FROM projects ORDER BY last_opened_at DESC, name ASC")
@@ -479,6 +483,25 @@ export class TaskStore {
     return updatedTask;
   }
 
+  markTaskBlocked(taskId: string): TaskRecord {
+    const task = this.getTask(taskId);
+    if (!task) {
+      throw new Error("Task was not found");
+    }
+
+    const updatedAt = nowIso();
+    this.database
+      .prepare("UPDATE tasks SET status = ?, active_run_id = NULL, updated_at = ? WHERE id = ?")
+      .run("blocked", updatedAt, task.id);
+
+    const updatedTask = this.getTask(task.id);
+    if (!updatedTask) {
+      throw new Error("Task status was not saved");
+    }
+
+    return updatedTask;
+  }
+
   getCommitDraft(taskId: string): CommitDraftRecord | null {
     const row = this.database
       .prepare("SELECT * FROM commit_drafts WHERE task_id = ?")
@@ -670,12 +693,16 @@ export class TaskStore {
         repo_path TEXT NOT NULL,
         repo_name TEXT NOT NULL,
         model TEXT NOT NULL,
-        status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'review', 'done', 'failed')),
+        status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'blocked', 'review', 'done', 'failed')),
         active_run_id TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
+    `);
 
+    this.migrateTaskStatusConstraint();
+
+    this.database.exec(`
       CREATE INDEX IF NOT EXISTS idx_tasks_updated_at ON tasks(updated_at DESC);
       CREATE INDEX IF NOT EXISTS idx_tasks_repo_path ON tasks(repo_path);
 
@@ -760,6 +787,58 @@ export class TaskStore {
 
       CREATE INDEX IF NOT EXISTS idx_pull_requests_repo_path ON pull_requests(repo_path);
     `);
+  }
+
+  private migrateTaskStatusConstraint(): void {
+    const row = this.database
+      .prepare("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'tasks'")
+      .get() as { sql?: string } | undefined;
+
+    if (!row?.sql || row.sql.includes("'blocked'")) {
+      return;
+    }
+
+    this.database.exec("PRAGMA foreign_keys = OFF");
+    try {
+      this.database.exec(`
+        BEGIN IMMEDIATE;
+
+        DROP TABLE IF EXISTS tasks_new;
+
+        CREATE TABLE tasks_new (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          description TEXT,
+          repo_path TEXT NOT NULL,
+          repo_name TEXT NOT NULL,
+          model TEXT NOT NULL,
+          status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'blocked', 'review', 'done', 'failed')),
+          active_run_id TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+
+        INSERT INTO tasks_new
+          (id, title, description, repo_path, repo_name, model, status, active_run_id, created_at, updated_at)
+        SELECT
+          id, title, description, repo_path, repo_name, model, status, active_run_id, created_at, updated_at
+        FROM tasks;
+
+        DROP TABLE tasks;
+        ALTER TABLE tasks_new RENAME TO tasks;
+
+        COMMIT;
+      `);
+    } catch (error) {
+      try {
+        this.database.exec("ROLLBACK");
+      } catch {
+        // Preserve the original migration error if SQLite already closed the transaction.
+      }
+      throw error;
+    } finally {
+      this.database.exec("PRAGMA foreign_keys = ON");
+    }
   }
 
   private backfillProjectsFromTasks(): void {

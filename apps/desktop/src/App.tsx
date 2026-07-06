@@ -42,7 +42,6 @@ import type {
   CommitAndPushTaskResult,
   CommitDraftRecord,
   CommitTaskResult,
-  CreateTaskRequest,
   FileEditProposal,
   FileEditProposalActionResult,
   FileReviewRecord,
@@ -61,6 +60,7 @@ import type {
   ProjectRecord,
   TaskRecord
 } from "@ai-dev/shared";
+import { isCommitAndPushPrompt } from "./automationCommands";
 
 type RightTab = "diff" | "github";
 type DiffViewMode = "unified" | "split";
@@ -207,21 +207,6 @@ const fallbackTasks: TaskRecord[] = [
     updatedAt: fallbackTaskTime
   }
 ];
-let starterTaskPromise: Promise<TaskRecord> | null = null;
-
-function createStarterTaskOnce(request: CreateTaskRequest): Promise<TaskRecord> {
-  if (!window.desktop) {
-    throw new Error("Desktop bridge is not available");
-  }
-
-  starterTaskPromise ??= window.desktop.createTask(request).catch((error: unknown) => {
-    starterTaskPromise = null;
-    throw error;
-  });
-
-  return starterTaskPromise;
-}
-
 const timeline: TimelineItem[] = [
   {
     id: "start",
@@ -420,6 +405,10 @@ function eventToTimelineItem(event: AgentEvent): TimelineItem {
 }
 
 function repoLabelFromPath(repoPath: string): string {
+  if (!repoPath) {
+    return "";
+  }
+
   if (repoPath.startsWith("~")) {
     return "acme/webapp";
   }
@@ -430,7 +419,7 @@ function repoLabelFromPath(repoPath: string): string {
 
 function toUiChangedFiles(status?: GitStatusSummary): UiChangedFile[] {
   if (!status?.isGitRepo || status.changedFiles.length === 0) {
-    return mockChangedFiles;
+    return [];
   }
 
   return status.changedFiles.map((file, index) => ({
@@ -503,21 +492,6 @@ function getTaskAgeParts(value: string): { key: string; count: number } {
   }
 
   return { key: "time.daysShort", count: Math.floor(hours / 24) };
-}
-
-function isCommitAndPushPrompt(value: string): boolean {
-  const normalized = value.trim().toLowerCase();
-  if (!normalized) {
-    return false;
-  }
-
-  return (
-    /commit\s*(and|&|\+)?\s*push/.test(normalized) ||
-    /push\s*(and|&|\+)?\s*commit/.test(normalized) ||
-    /коммит.*пуш/.test(normalized) ||
-    /закоммит.*запуш/.test(normalized) ||
-    /запуш.*коммит/.test(normalized)
-  );
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -767,12 +741,15 @@ function EditApprovalCard({
 
 export function App() {
   const { t } = useTranslation();
-  const [repoPath, setRepoPath] = useState("~/Projects/acme/webapp");
+  const isDemoPreview = !window.desktop;
+  const [repoPath, setRepoPath] = useState(isDemoPreview ? "~/Projects/acme/webapp" : "");
   const [gitStatus, setGitStatus] = useState<GitStatusSummary | undefined>();
-  const [projects, setProjects] = useState<ProjectRecord[]>(fallbackProjectsFromTasks(fallbackTasks));
-  const [tasks, setTasks] = useState<TaskRecord[]>(fallbackTasks);
-  const [activeTaskId, setActiveTaskId] = useState<string | undefined>("oauth");
-  const [expandedProjectPaths, setExpandedProjectPaths] = useState<Set<string>>(() => new Set(fallbackProjectsFromTasks(fallbackTasks).map((project) => project.repoPath)));
+  const [projects, setProjects] = useState<ProjectRecord[]>(() => (isDemoPreview ? fallbackProjectsFromTasks(fallbackTasks) : []));
+  const [tasks, setTasks] = useState<TaskRecord[]>(() => (isDemoPreview ? fallbackTasks : []));
+  const [activeTaskId, setActiveTaskId] = useState<string | undefined>(isDemoPreview ? "oauth" : undefined);
+  const [expandedProjectPaths, setExpandedProjectPaths] = useState<Set<string>>(
+    () => new Set(isDemoPreview ? fallbackProjectsFromTasks(fallbackTasks).map((project) => project.repoPath) : [])
+  );
   const [runs, setRuns] = useState<AgentRunRecord[]>([]);
   const [rightTab, setRightTab] = useState<RightTab>("diff");
   const [diffViewMode, setDiffViewMode] = useState<DiffViewMode>("unified");
@@ -925,7 +902,7 @@ export function App() {
     }
 
     const nextProjects = await window.desktop.listProjects();
-    setProjects(nextProjects.length > 0 ? nextProjects : fallbackProjectsFromTasks(tasks));
+    setProjects(nextProjects);
   }, [tasks]);
 
   const loadTasks = useCallback(async () => {
@@ -933,20 +910,7 @@ export function App() {
       return;
     }
 
-    let nextTasks = await window.desktop.listTasks();
-    if (nextTasks.length === 0) {
-      const starterTask = await createStarterTaskOnce({
-        title: t("tasks.defaultTitle"),
-        description: t("tasks.defaultDescription"),
-        repoPath,
-        repoName: repoLabelFromPath(repoPath),
-        model: providerSettings?.modelRoute ?? "openai/gpt-4.1"
-      });
-      nextTasks = await window.desktop.listTasks();
-      if (nextTasks.length === 0) {
-        nextTasks = [starterTask];
-      }
-    }
+    const nextTasks = await window.desktop.listTasks();
 
     setTasks(nextTasks);
     setActiveTaskId((current) => {
@@ -956,7 +920,7 @@ export function App() {
 
       return nextTasks[0]?.id;
     });
-  }, [providerSettings?.modelRoute, repoPath, t]);
+  }, []);
 
   useEffect(() => {
     void loadTasks();
@@ -1038,24 +1002,29 @@ export function App() {
       return activeRunEvents.map(eventToTimelineItem);
     }
 
-    return activeTask?.id === "oauth" ? timeline : [];
-  }, [activeRunEvents, activeTask?.id]);
+    return isDemoPreview && activeTask?.id === "oauth" ? timeline : [];
+  }, [activeRunEvents, activeTask?.id, isDemoPreview]);
   const pendingTestApproval = useMemo(() => getPendingTestApproval(activeRunEvents), [activeRunEvents]);
   const pendingEditApprovals = useMemo(() => getPendingEditApprovals(activeRunEvents), [activeRunEvents]);
-  const repoLabel = gitStatus?.isGitRepo ? gitStatus.repoName : repoLabelFromPath(repoPath);
-  const branchLabel = gitStatus?.isGitRepo ? gitStatus.branch : "feature/enable-oauth";
-  const visibleChangedFiles = useMemo(() => toUiChangedFiles(gitStatus), [gitStatus]);
+  const repoLabel = gitStatus?.isGitRepo ? gitStatus.repoName : repoLabelFromPath(repoPath) || t("repo.notSelected");
+  const branchLabel = gitStatus?.isGitRepo ? gitStatus.branch : isDemoPreview ? "feature/enable-oauth" : t("repo.noBranch");
+  const visibleChangedFiles = useMemo(() => {
+    const gitChangedFiles = toUiChangedFiles(gitStatus);
+    return isDemoPreview && gitChangedFiles.length === 0 ? mockChangedFiles : gitChangedFiles;
+  }, [gitStatus, isDemoPreview]);
   const selectedDiffFile = useMemo(
-    () => visibleChangedFiles.find((file) => file.path === selectedDiffPath) ?? visibleChangedFiles[0] ?? mockChangedFiles[0],
+    () => visibleChangedFiles.find((file) => file.path === selectedDiffPath) ?? visibleChangedFiles[0],
     [selectedDiffPath, visibleChangedFiles]
   );
   const reviewByPath = useMemo(() => new Map(fileReviews.map((review) => [review.filePath, review])), [fileReviews]);
-  const selectedReviewStatus: FileReviewStatus = reviewByPath.get(selectedDiffFile.path)?.status ?? "unreviewed";
+  const selectedReviewStatus: FileReviewStatus = selectedDiffFile ? reviewByPath.get(selectedDiffFile.path)?.status ?? "unreviewed" : "unreviewed";
   const totalChangedFiles = visibleChangedFiles.length;
   const reviewedChangedCount = useMemo(
     () => visibleChangedFiles.filter((file) => reviewByPath.get(file.path)?.status === "reviewed").length,
     [reviewByPath, visibleChangedFiles]
   );
+  const runningTaskCount = useMemo(() => tasks.filter((task) => task.status === "running").length, [tasks]);
+  const blockedTaskCount = useMemo(() => tasks.filter((task) => task.status === "blocked").length, [tasks]);
   const allChangedFilesReviewed = totalChangedFiles > 0 && reviewedChangedCount === totalChangedFiles;
   const canApproveResult = Boolean(
     window.desktop &&
@@ -1077,13 +1046,6 @@ export function App() {
       allChangedFilesReviewed &&
       !taskCommit &&
       !isCommittingTask
-  );
-  const canCommitAndPush = Boolean(
-    window.desktop &&
-      activeTask &&
-      gitStatus?.isGitRepo &&
-      activeTask.status !== "running" &&
-      !isCommitAndPushing
   );
   const canCreatePr = Boolean(pullRequestReadiness?.isReady && !pullRequest && !isCreatingPullRequest);
   const isGitHubAuthConfigured = githubAuthStatus?.configured ?? pullRequestReadiness?.authConfigured ?? false;
@@ -1117,6 +1079,14 @@ export function App() {
       : branchLabel;
   const pullRequestBlockers = pullRequestReadiness?.blockers ?? [];
   const needsTaskBranch = pullRequestBlockers.includes("defaultBranch") && Boolean(pullRequestReadiness?.suggestedBranch);
+  const canCommitAndPush = Boolean(
+    window.desktop &&
+      activeTask &&
+      gitStatus?.isGitRepo &&
+      activeTask.status !== "running" &&
+      !needsTaskBranch &&
+      !isCommitAndPushing
+  );
   const taskBranchReady =
     Boolean(pullRequestReadiness?.headBranch) &&
     !needsTaskBranch &&
@@ -1146,13 +1116,19 @@ export function App() {
     : pullRequestStatus?.mergeable === false
       ? t("github.conflicts")
       : t("github.mergeUnknown");
-  const displayedDiffLines = gitStatus?.isGitRepo ? fileDiff?.lines ?? [] : fallbackDiffLines();
+  const displayedDiffLines = gitStatus?.isGitRepo ? fileDiff?.lines ?? [] : isDemoPreview ? fallbackDiffLines() : [];
   const splitDiffRows = useMemo(() => buildSplitDiffRows(displayedDiffLines), [displayedDiffLines]);
   const hasBatchEditApprovals = pendingEditApprovals.length > 1;
   const aheadBehindLabel = gitStatus?.isGitRepo
     ? `${gitStatus.ahead} commits ahead, ${gitStatus.behind} behind`
     : "2 commits ahead of main";
-  const repoConnectionLabel = gitStatus?.isGitRepo === false ? t("repo.notGit") : t("repo.connectedTo");
+  const repoConnectionLabel = gitStatus?.isGitRepo
+    ? t("repo.connectedTo")
+    : gitStatus?.isGitRepo === false
+      ? t("repo.notGit")
+      : repoPath
+        ? t("repo.connectedTo")
+        : t("repo.notSelected");
   const repoPathForAgent = gitStatus?.rootPath ?? (repoPath.startsWith("~") ? "D:/Project/GPT" : repoPath);
   const currentModelRoute = providerSettings?.modelRoute ?? "openai/gpt-4.1";
   const settingsModelListId = `model-options-${settingsProvider}`;
@@ -1513,7 +1489,7 @@ export function App() {
   async function setSelectedFileReviewStatus(status: FileReviewStatus) {
     setResultApprovalError(undefined);
 
-    if (!window.desktop || !gitStatus?.isGitRepo || !selectedDiffFile.path) {
+    if (!window.desktop || !gitStatus?.isGitRepo || !selectedDiffFile) {
       return;
     }
 
@@ -1948,10 +1924,10 @@ export function App() {
         <span className={`connection-dot ${gitStatus?.isGitRepo === false ? "disconnected" : ""}`} />
         <span>{repoConnectionLabel}</span>
         <button className="repo-path" type="button" onClick={selectRepository}>
-          {repoPath}
+          {repoPath || t("repo.select")}
         </button>
         <GitBranch size={15} />
-        <span>{gitStatus?.isGitRepo ? gitStatus.branch : "main"}</span>
+        <span>{branchLabel}</span>
         {gitStatus?.error ? <span className="repo-error">{gitStatus.error}</span> : null}
       </section>
 
@@ -2149,7 +2125,7 @@ export function App() {
                 <div className="diff-card">
                   <div className="diff-file-header">
                     <FileCode2 size={15} />
-                    <strong>{selectedDiffFile.path}</strong>
+                    <strong>{selectedDiffFile?.path ?? t("diff.noFileSelected")}</strong>
                     <div className="diff-view-toggle" role="group" aria-label={t("diff.viewMode")}>
                       <button
                         className={diffViewMode === "unified" ? "active" : ""}
@@ -2171,7 +2147,7 @@ export function App() {
                     <button
                       className={`review-toggle ${selectedReviewStatus}`}
                       type="button"
-                      disabled={!gitStatus?.isGitRepo}
+                      disabled={!gitStatus?.isGitRepo || !selectedDiffFile}
                       onClick={() => void setSelectedFileReviewStatus(selectedReviewStatus === "reviewed" ? "unreviewed" : "reviewed")}
                     >
                       {selectedReviewStatus === "reviewed" ? <Check size={13} /> : <Circle size={13} />}
@@ -2233,7 +2209,7 @@ export function App() {
                     return (
                       <button
                         key={file.path}
-                        className={`changed-file-row ${file.path === selectedDiffFile.path ? "active" : ""}`}
+                        className={`changed-file-row ${file.path === selectedDiffFile?.path ? "active" : ""}`}
                         type="button"
                         onClick={() => setSelectedDiffPath(file.path)}
                       >
@@ -2510,10 +2486,10 @@ export function App() {
       <footer className="statusbar">
         <div>
           <span>
-            <Play size={13} /> 3 {t("status.running")}
+            <Play size={13} /> {runningTaskCount} {t("status.running")}
           </span>
           <span>
-            <CircleDot size={13} /> 0 {t("status.blocked")}
+            <CircleDot size={13} /> {blockedTaskCount} {t("status.blocked")}
           </span>
         </div>
         <div>

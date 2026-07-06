@@ -85,7 +85,8 @@
     "title": "Diff",
     "truncated": "Diff preview is truncated.",
     "unified": "Unified",
-    "viewMode": "Diff view mode"
+    "viewMode": "Diff view mode",
+    "noFileSelected": "No file selected"
   },
   "feed": {
     "browserFallback": "Desktop bridge is not available in browser preview mode.",
@@ -192,7 +193,9 @@
   "repo": {
     "connectedTo": "Connected to",
     "notGit": "Not a Git repository",
-    "select": "Select repository"
+    "select": "Select repository",
+    "noBranch": "No branch",
+    "notSelected": "Select a repository"
   },
   "review": {
     "allReviewed": "All files reviewed",
@@ -257,6 +260,7 @@
     "search": "Search tasks",
     "searchPlaceholder": "Search tasks...",
     "status": {
+      "blocked": "Blocked",
       "done": "Completed",
       "failed": "Failed",
       "queued": "Pending",

@@ -1,6 +1,7 @@
 # Parallel Team Tasks
 
 Current master roadmap: `docs/FINAL_PRODUCT_PLAN.md`.
+Current beta hardening plan: `docs/BETA_IMPROVEMENT_PLAN.md`.
 
 ## Active Phase: Agent Autopilot
 

@@ -1,6 +1,8 @@
 {
   "name": "@ai-dev/desktop",
   "version": "0.1.0",
+  "description": "Desktop AI coding agent for local repositories, live execution, GitHub pull requests, and safe autopilot workflows.",
+  "author": "AI Developer Desktop Team",
   "private": true,
   "type": "module",
   "main": "out/main/index.js",
@@ -25,7 +27,7 @@
     "@types/node": "^24.10.2",
     "@types/react": "^18.3.27",
     "@types/react-dom": "^18.3.7",
-    "electron": "^42.5.1",
+    "electron": "42.5.1",
     "electron-builder": "^26.15.3",
     "electron-vite": "^5.0.0",
     "typescript": "^5.5.4",
@@ -35,6 +37,8 @@
   "build": {
     "appId": "com.elevium.aideveloperdesktop",
     "productName": "AI Developer Desktop",
+    "icon": "build/icon.png",
+    "artifactName": "${productName} ${version}.${ext}",
     "directories": {
       "output": "dist-installers"
     },
@@ -58,10 +62,14 @@
     ],
     "mac": {
       "target": ["dmg"],
-      "category": "public.app-category.developer-tools"
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.icns",
+      "artifactName": "${productName} ${version}.${ext}"
     },
     "win": {
-      "target": ["nsis"]
+      "target": ["nsis"],
+      "icon": "build/icon.ico",
+      "artifactName": "${productName} Setup ${version}.${ext}"
     }
   }
 }

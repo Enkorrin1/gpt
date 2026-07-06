@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -19,11 +20,41 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: npm install
+      - run: npm ci
       - run: npm run i18n:check
       - run: npm run typecheck
+      - run: npm run test
 
       - run: python -m pip install -e "agent[dev]"
       - run: python -m pytest agent/tests
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      - run: npm run agent:evals
+      - run: npm audit --audit-level=moderate
+
+  package:
+    name: Package ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: npm ci
+      - run: npm run package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-developer-desktop-${{ matrix.os }}
+          path: apps/desktop/dist-installers/**

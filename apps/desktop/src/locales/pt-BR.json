@@ -85,7 +85,8 @@
     "title": "Diff",
     "truncated": "A prévia do diff está truncada.",
     "unified": "Unificado",
-    "viewMode": "Modo de visualização do diff"
+    "viewMode": "Modo de visualização do diff",
+    "noFileSelected": "Nenhum arquivo selecionado"
   },
   "feed": {
     "browserFallback": "A ponte desktop não está disponível no modo de prévia do navegador.",
@@ -192,7 +193,9 @@
   "repo": {
     "connectedTo": "Conectado a",
     "notGit": "Não é um repositório Git",
-    "select": "Selecionar repositório"
+    "select": "Selecionar repositório",
+    "noBranch": "Sem branch",
+    "notSelected": "Selecione um repositório"
   },
   "review": {
     "allReviewed": "Todos os arquivos revisados",
@@ -257,6 +260,7 @@
     "search": "Buscar tarefas",
     "searchPlaceholder": "Buscar tarefas...",
     "status": {
+      "blocked": "Bloqueada",
       "done": "Concluída",
       "failed": "Falhou",
       "queued": "Pendente",

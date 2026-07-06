@@ -18,7 +18,7 @@ export interface AgentEvent<TPayload = Record<string, unknown>> {
   payload?: TPayload;
 }
 
-export type TaskRecordStatus = "queued" | "running" | "review" | "done" | "failed";
+export type TaskRecordStatus = "queued" | "running" | "blocked" | "review" | "done" | "failed";
 export type AgentRunStatus = "running" | "completed" | "failed";
 
 export interface TaskRecord {

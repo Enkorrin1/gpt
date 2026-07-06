@@ -539,6 +539,7 @@ button {
 }
 
 .project-task-row.running span::before,
+.project-task-row.blocked span::before,
 .project-task-row.review span::before,
 .project-task-row.done span::before,
 .project-task-row.failed span::before {
@@ -553,6 +554,10 @@ button {
 
 .project-task-row.running span::before {
   background: var(--blue);
+}
+
+.project-task-row.blocked span::before {
+  background: var(--yellow);
 }
 
 .project-task-row.review span::before {
@@ -683,6 +688,10 @@ button {
 
 .task-card.failed .task-status-icon {
   color: var(--red);
+}
+
+.task-card.blocked .task-status-icon {
+  color: var(--yellow);
 }
 
 .task-card-content {

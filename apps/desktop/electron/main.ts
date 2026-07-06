@@ -582,6 +582,11 @@ ipcMain.handle("tasks:commitAndPush", async (_event, request: CommitAndPushTaskR
     throw new Error("Checkout a named branch before pushing");
   }
 
+  const defaultBranch = await getGitDefaultBranch(gitStatus.rootPath, gitStatus.remote.name).catch(() => undefined);
+  if (defaultBranch && gitStatus.branch === defaultBranch) {
+    throw new Error("Create or switch to a task branch before committing and pushing from the default branch");
+  }
+
   const conflictedFile = gitStatus.changedFiles.find((file) => file.status === "conflicted");
   if (conflictedFile) {
     throw new Error(`Resolve conflicts before committing: ${conflictedFile.path}`);

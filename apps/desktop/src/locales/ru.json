@@ -85,7 +85,8 @@
     "title": "Diff",
     "truncated": "Предпросмотр diff обрезан.",
     "unified": "Unified",
-    "viewMode": "Режим просмотра diff"
+    "viewMode": "Режим просмотра diff",
+    "noFileSelected": "Файл не выбран"
   },
   "feed": {
     "browserFallback": "Desktop bridge недоступен в browser preview режиме.",
@@ -192,7 +193,9 @@
   "repo": {
     "connectedTo": "Подключено к",
     "notGit": "Это не Git-репозиторий",
-    "select": "Выбрать репозиторий"
+    "select": "Выбрать репозиторий",
+    "noBranch": "Нет ветки",
+    "notSelected": "Выберите репозиторий"
   },
   "review": {
     "allReviewed": "Все файлы проверены",
@@ -257,6 +260,7 @@
     "search": "Поиск задач",
     "searchPlaceholder": "Искать задачи...",
     "status": {
+      "blocked": "Заблокировано",
       "done": "Завершено",
       "failed": "Ошибка",
       "queued": "Ожидает",

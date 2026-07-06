@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="AI Developer Desktop icon">
+  <defs><linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#111827"/><stop offset="1" stop-color="#20384f"/></linearGradient></defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <rect x="128" y="128" width="768" height="768" rx="180" fill="#161e2b" stroke="#48b2ff" stroke-width="18"/>
+  <rect x="210" y="260" width="604" height="504" rx="84" fill="#0b0f17" stroke="#2a3a4e" stroke-width="10"/>
+  <path d="M360 368 260 512l100 144" fill="none" stroke="#49d6ff" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M664 368 764 512 664 656" fill="none" stroke="#62e6a1" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M564 340 460 684" fill="none" stroke="#f6ca5c" stroke-width="44" stroke-linecap="round"/>
+  <circle cx="332" cy="728" r="24" fill="#49d6ff"/><circle cx="512" cy="728" r="24" fill="#f6ca5c"/><circle cx="692" cy="728" r="24" fill="#62e6a1"/>
+</svg>

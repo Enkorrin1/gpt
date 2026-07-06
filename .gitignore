@@ -15,6 +15,11 @@ playwright-report/
 test-results/
 *.tsbuildinfo
 
+# Local generated artifacts from unrelated app builds
+.gradle-logiclike/
+LogicLike_mobile_build/
+tmp-logiclike/
+
 # Local config
 .env
 .env.local

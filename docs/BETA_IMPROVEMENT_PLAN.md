@@ -1,0 +1,502 @@
+# Beta Improvement Plan
+
+This plan turns the current Autopilot MVP into a beta-ready desktop coding product.
+The goal is to improve reliability, trust, and release quality without mixing unrelated
+local changes or broad refactors.
+
+## Current Baseline
+
+- `main` is aligned with `origin/main` at `59f7e5a Implement AI Developer Desktop autopilot MVP`.
+- The known local package change pins Electron to `42.5.1` in `apps/desktop/package.json`
+  and `package-lock.json`.
+- Local generated folders such as `.gradle-logiclike/`, `LogicLike_mobile_build/`, and
+  `tmp-logiclike/` are unrelated to this product and must not be merged into product work.
+- Core gates expected before merge or release:
+  - `npm run i18n:check`
+  - `npm run typecheck`
+  - `npm run test`
+  - `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`
+  - `npm run agent:evals`
+  - `npm audit --audit-level=moderate`
+  - `npm run package` for release-facing changes
+
+## Phase 0: Clean Base
+
+Goal: make every later change reviewable and prevent unrelated local artifacts from entering commits.
+
+Deliverables:
+
+- Keep the Electron exact-version pin isolated and intentional.
+- Ignore local generated artifact folders.
+- Do not delete generated folders unless the user explicitly asks.
+- Keep each feature branch/slice small enough to merge independently.
+
+Acceptance criteria:
+
+- `git status` shows only intentional product changes.
+- Unrelated generated folders are ignored or explicitly left outside staging.
+- No destructive file or Git operation is performed without explicit user approval.
+
+## Phase 1: Beta Safety Blockers
+
+Goal: close the highest-risk gaps before expanding product scope.
+
+Deliverables:
+
+- Block `Commit & Push` from `main`, `master`, or the detected default branch unless the user
+  first creates or switches to a task branch.
+- Fix Russian commit/push chat command recognition with real UTF-8 Cyrillic strings:
+  `коммит и пуш`, `закоммить и запушить`, and related phrasing.
+- Remove production leakage from mock/demo data. Demo content must be isolated to preview or
+  empty-demo states and must not replace real repository/task/diff data.
+- Expand CI/release gates to include desktop tests, agent evals, and `npm audit`.
+
+Acceptance criteria:
+
+- Default-branch push protection has unit coverage.
+- Russian chat command recognition has unit coverage.
+- A fresh repository view shows honest empty/error states rather than fake `acme/webapp` data.
+- All locale keys remain covered in `ru`, `en`, `es`, and `pt-BR`.
+
+## Phase 2: Codex-Style Autopilot
+
+Goal: make Autopilot capable of continuing useful work after test failures while staying observable.
+
+Deliverables:
+
+- Add a resumable or multi-step Autopilot loop after failed tests.
+- Emit explicit runtime statuses such as `tests_failed`, `retrying`, `needs_user_action`, and
+  `blocked` where useful.
+- Split chat actions into clear commands: `run tests`, `commit`, `push`, `create PR`, and
+  `commit and push`.
+- Preserve provider-specific logic behind adapters.
+
+Acceptance criteria:
+
+- Python tests and agent evals cover: Autopilot writes a file, tests fail, the runtime reports
+  a continuation path instead of silently ending as successful.
+- Event payloads make the next action clear to the desktop UI.
+- Destructive operations remain behind explicit approval.
+
+## Phase 3: Product UX Completion
+
+Goal: make the app feel honest and usable for a new beta user.
+
+Deliverables:
+
+- First-run onboarding for repository selection, provider setup, GitHub auth, and Python diagnostics.
+- Clear empty, loading, blocked, failed, and offline states.
+- Persistent visible `Review` / `Autopilot` mode footprint.
+- Command palette or structured command affordances for common workflow actions.
+- Visual QA for the Autopilot flow in a running Electron window.
+
+Acceptance criteria:
+
+- A new user can reach the first real task run without reading docs.
+- Every new UI string is localized in `ru`, `en`, `es`, and `pt-BR`.
+- Visual QA confirms no overlapping text or fake data in the main cockpit.
+
+## Phase 4: GitHub And Release
+
+Goal: make the local coding loop publishable as a reliable GitHub draft PR and installer.
+
+Deliverables:
+
+- Harden branch, commit, push, draft PR, checks, and conflict recovery states.
+- Improve recoverable errors for missing auth, unsupported remote, dirty worktree, failed push,
+  checks failure, and merge conflicts.
+- Add release metadata: package description, author, product icon, and clear artifact naming.
+- Document Windows installer handoff, macOS DMG status, signing, and notarization.
+
+Acceptance criteria:
+
+- Windows packaging succeeds without default Electron metadata warnings where possible.
+- macOS packaging requirements are documented even when signing/notarization are not yet complete.
+- Draft PR body includes summary, verification, run ID, and model.
+
+## Phase 5: Security And Trust
+
+Goal: make beta behavior safe enough for real local repositories.
+
+Deliverables:
+
+- Approval policy for deletion, force push, rebase, remote changes, credential changes, and writes
+  outside the selected repository.
+- Secret redaction for logs and structured event payloads.
+- Prompt-injection evals for repository and retrieved text.
+- IPC/security audit for renderer isolation and preload allowlists.
+
+Acceptance criteria:
+
+- No real secrets are stored in source files or exposed to the renderer.
+- Renderer remains isolated from Node APIs.
+- High-risk operations require explicit user approval and have tests or eval coverage.
+
+## Merge Order
+
+1. QA and CI/checklist changes.
+2. Release metadata and docs.
+3. UX branch guards, command parsing, and mock-data isolation.
+4. Runtime resumable Autopilot loop and event contract changes.
+5. Packaging/signing polish.
+
+This order keeps low-risk infrastructure first and reserves runtime contract changes for after
+the product gates are stronger.
+
+## Operational Board
+
+Last sync: 2026-07-06 00:15 Europe/Minsk.
+
+Global status:
+
+- Local `main` matches `origin/main` at `59f7e5a`.
+- GitHub API reports 0 open PRs.
+- `gh pr list` is still unavailable until `gh auth login` or `GH_TOKEN`.
+- Phase 1 HQ slice is local and uncommitted: command parser, mock isolation, default-branch guard,
+  minimal `blocked` task status, and a legacy SQLite CHECK-constraint migration.
+- Release R3 slice is also local and uncommitted: package metadata, icon config/assets,
+  expanded release docs, expanded CI gates, and manual packaging workflow.
+- Fresh final gate set is green locally on 2026-07-06: i18n 231 keys across 4 locales,
+  typecheck, Vitest 21 tests, pytest 10 tests, agent evals 6 cases, npm audit 0,
+  `git diff --check` with CRLF warnings only, and Windows `npm run package`.
+- Windows installer exists locally:
+  `apps/desktop/dist-installers/AI Developer Desktop Setup 0.1.0.exe`.
+- Latest installer SHA256 after the 2026-07-06 package gate:
+  `CC49BF39F8670CCC81DC9991B41CFE334CFB62EC4F986EB955D1DFEC4CE67F61`.
+- The active limitation is coordination, not verification: old agent worktrees produced useful
+  reports/patches, while newer sub-agent workers failed with platform `403 Forbidden`.
+
+Wave 2 assignments:
+
+- Runtime Agent A3: durable resumable runtime state. Define how `task.status=blocked`,
+  `needs_user_action`, and resume tokens flow from Python runtime events to desktop persistence.
+  Do not touch renderer UI.
+- Desktop UX Agent U3: visual QA of the current cockpit states: no selected repo, empty diff,
+  default-branch `Commit & Push` disabled, and running/blocked statusbar counts.
+- Release Agent R3: prepare the release slice after Phase 1 merge: package metadata, icon assets,
+  `docs/RELEASE.md`, and manual packaging workflow. Keep Electron pinned to exact `42.5.1`.
+- QA/i18n/Security Agent Q3: accept the `blocked` status slice and identify any remaining
+  locale or coverage gap before merge.
+
+Agent thread status:
+
+- Runtime thread reported A2 complete in its worktree: edit-proposal path policy, pytest/evals,
+  and a cleanup artifact note. A3 durable resume state is still pending and must be integrated
+  separately from the current HQ safety/release slice.
+- Desktop UX thread reported U2 blocked by local dev-server/build environment before screenshot.
+  Code-level acceptance is positive, but U3 visual QA still needs a real Electron/renderer run.
+- Release thread reported R3 patch order and blockers. HQ implemented the equivalent release
+  slice locally in the main checkout and verified Windows packaging.
+- QA thread accepted the `blocked` status slice after the legacy SQLite migration. Remaining
+  QA gate is runtime event-to-task-status mapping when A3 lands.
+
+Wave 3 sub-agents:
+
+- Runtime worker `Noether` (`019f33ff-addc-7be2-8d90-8ed45dd5e645`): failed with
+  platform `403 Forbidden`; A3 remains pending.
+- UX QA worker `Hegel` (`019f3400-12ab-7be2-8233-e16993f0823c`): failed with
+  platform `403 Forbidden`; U3 remains pending.
+- Release worker `Gauss` (`019f3400-26cd-7f62-83fa-40ec7537951f`): failed with
+  platform `403 Forbidden`; HQ completed the R3 release slice locally instead.
+- QA explorer `Schrodinger` (`019f3400-3bc6-7ba3-98f3-f78ec787232f`): failed with
+  platform `403 Forbidden`; Q3 remains pending.
+
+HQ fallback results:
+
+- R3 release slice completed locally: package metadata, placeholder icon assets, manual packaging
+  workflow, expanded CI gates, and `docs/RELEASE.md`.
+- `npm run package` succeeded on Windows and produced
+  `apps/desktop/dist-installers/AI Developer Desktop Setup 0.1.0.exe`.
+- Normal generated installer output remains outside `git status`; only icon assets under
+  `apps/desktop/build/` are source-controlled release assets.
+
+Wave 4 assignments:
+
+- Runtime Agent A4: finish durable resume integration plan before code lands in main. Own the
+  event payload shape for blocked/resumable runtime outcomes, map which events should persist
+  `task.status=blocked`, and keep UI out of scope. Expected output: exact files to integrate
+  from the runtime worktree, event schema, pytest/eval names, and merge risks.
+- Desktop UX Agent U4: run a real visual smoke on the current main checkout if possible. Verify
+  no selected repo, empty diff, default-branch guard, and running/blocked statusbar counts.
+  Expected output: screenshot path or exact launch blocker, plus any beta-blocking UI findings.
+- GitHub & Release Agent R4: do not touch UX/runtime. Review the local release slice for beta
+  handoff readiness: icon quality, artifact naming, signing/notarization blockers, and manual
+  workflow expectations. Expected output: release acceptance checklist and any packaging risk.
+- QA/i18n/Security Agent Q4: prepare final merge acceptance. Own the checklist for locale
+  encoding, IPC/preload safety, default-branch protection, blocked migration, and full gate run.
+  Expected output: P0/P1/P2 list and the exact gate set required immediately before merge.
+
+Wave 4 parallelism:
+
+- U4, R4, and Q4 can run in parallel because they are acceptance/review tracks with disjoint
+  ownership.
+- A4 can run in parallel as a design/implementation handoff, but runtime code should merge after
+  the current HQ safety/release slice to avoid shared contract churn.
+- HQ should avoid spawning more platform sub-agents until the `403 Forbidden` issue is resolved;
+  use existing Codex agent threads or local fallback instead.
+
+Wave 4 results:
+
+- A4 Runtime returned a no-code handoff. Proposed mapping:
+  `task.started -> running`, `task.status retrying/tests_failed -> running`,
+  `task.status needs_user_action/blocked -> blocked`, `task.completed -> review`, and
+  `task.failed -> failed` unless payload carries `status=blocked` or `canResume=true`.
+- A4 says current `TaskStore.markTaskBlocked` plus SQLite migration is sufficient once Electron
+  main maps blocked/resumable runtime events into it.
+- U4 UX is still running in the UX worktree. It reported one possible statusbar-count issue in
+  that worktree, but HQ main already has data-driven `runningTaskCount` and `blockedTaskCount`.
+  Wait for screenshot/final before accepting visual smoke.
+- R4 Release accepted Windows internal handoff as acceptable for trusted testers with unsigned
+  build warning. Public beta remains blocked by Windows signing and macOS signing/notarization.
+- Q4 QA accepted the HQ main slice for merge, with runtime event-to-task-status mapping as the
+  exact next QA gate. Its local worktree is stale and should not be used as source of truth for
+  the 231-key blocked slice.
+
+Wave 5 assignments:
+
+- Runtime Agent A5: implement or prepare the minimal runtime event contract in its worktree:
+  add `task.status` event support, blocked/resumable payload metadata, pytest/evals for failed
+  tests and policy block, and update `packages/shared/src/events.ts` only as needed. No UI or
+  release files.
+- Desktop Integration D5: after A5 is reviewed, add a narrow Electron-main mapping from runtime
+  `task.status=blocked` and resumable `task.failed` payloads to `TaskStore.markTaskBlocked`.
+  This is HQ/local fallback unless delegated; keep it out of renderer UI.
+- Desktop UX U5: finish U4 visual smoke and produce screenshot paths for no-repo, empty diff,
+  default-branch guard, and statusbar counts. Do not make more UI code changes unless the
+  screenshot reveals a beta-blocking regression in main.
+- Release R5: add release handoff polish as docs/checklist only: checksum command, unsigned
+  installer warning, tester first-run notes. Do not touch packaging config unless HQ asks.
+- QA Q5: after A5/D5, run acceptance specifically for blocked event mapping: one runtime blocked
+  condition must persist task status as `blocked`, not `failed`.
+
+Wave 5 merge order:
+
+1. Finish and review the current HQ safety/release slice.
+2. Complete U5 visual smoke or document blocker.
+3. Merge/commit the current HQ slice only after user approval for Git operations.
+4. Port A5 runtime event contract.
+5. Add D5 Electron-main persistence mapping and Q5 acceptance.
+
+Wave 5 status:
+
+- A5 Runtime completed in the runtime worktree. It added optional nested `resume` metadata for
+  `task.status` and terminal blocked `task.failed` payloads, with statuses `retrying`,
+  `tests_failed`, `needs_user_action`, and `blocked`.
+- A5 verification in its worktree: pytest 19 passed, agent evals 9 passed, ruff passed, and
+  i18n passed. TypeScript contract validation still must run in main after port because that
+  worktree has dependency/tooling drift.
+- U5 UX is waiting on an approval in its worktree. HQ instructed it to stop waiting and return
+  either screenshot paths or an exact visual QA blocker. Main checkout already has data-driven
+  statusbar counts, so stale worktree hardcoded counts are not a main blocker.
+- R5 Release handoff checklist was accepted and folded into `docs/RELEASE.md`: SHA256 command,
+  unsigned Windows installer warning, and first-run tester steps.
+- Q5 QA acknowledged the next high-signal test: a blocked/resumable runtime condition must persist
+  task status as `blocked`, not `failed` or `review`, after A5/D5 land.
+
+Wave 6 pending assignments:
+
+- A6 Runtime: completed. Porting order is:
+  1) event redaction + test harness,
+  2) retry/status events,
+  3) edit proposal path policy,
+  4) resumable metadata.
+  Main conflict point is `packages/shared/src/events.ts`, where the HQ slice already adds
+  `TaskRecordStatus=blocked`; runtime port must preserve that while adding `task.status` and
+  optional status payload types.
+- D6 Desktop Integration: implement the narrow Electron main mapping after the current HQ slice:
+  `task.status=blocked` and resumable `task.failed` should call `TaskStore.markTaskBlocked`.
+- U6 UX: HQ fallback completed a Browser smoke against the built renderer with a desktop bridge
+  stub. Evidence screenshots were saved outside the repo:
+  `C:\Users\egorc\AppData\Local\Temp\ai-dev-desktop-smoke\empty-state.png` and
+  `C:\Users\egorc\AppData\Local\Temp\ai-dev-desktop-smoke\default-branch-guard.png`.
+  The UX thread remains stuck on approval and is no longer the source of truth for this gate.
+- R6 Release: no new package config work. Next release task is generating a checksum for the
+  actual installer immediately before internal handoff.
+- Q6 QA: after D6, run the blocked-mapping test and the normal full gate set.
+
+Wave 6 HQ fallback visual smoke:
+
+- Browser path succeeded through a temporary harness outside the repository, using the existing
+  built renderer bundle and a preload-style `window.desktop` stub.
+- Empty/no-repo state: page was not blank, console had no errors, no fake `acme/webapp`, honest
+  "Select a repository", "No branch", no projects, empty diff with 0 files, and statusbar
+  `0 Running / 0 Blocked`.
+- Default-branch state: after activating the project, top repo/branch showed `GPT` / `main`, no
+  fake `acme/webapp`, `Task branch required` and `Create branch` were visible, `Commit & Push`
+  was disabled, and statusbar counts were data-driven as `1 Running / 1 Blocked`.
+- Remaining limitation: this was renderer smoke with a desktop bridge stub, not a full Electron
+  OS-window smoke. It is sufficient for current UI acceptance but not a substitute for manual
+  packaged-app QA before public beta.
+
+Wave 7 assignments:
+
+- HQ Merge Prep: do not stage yet. Prepare final diff review and run the full gate set when the
+  user asks for Git operations.
+- Runtime Port: keep A1-A6 worktree changes parked until the HQ safety/release slice is committed
+  or explicitly approved for integration.
+- Desktop Integration D7: after runtime port, implement D6 mapping rules:
+  `task.status` with `blocked`/`needs_user_action`, or `task.failed` with `status=blocked`,
+  `canResume=true`, or `resume`, must persist `blocked`; `retrying` and retryable
+  `tests_failed` remain running.
+- Release R7: for internal handoff, pair the installer with SHA256
+  `CC49BF39F8670CCC81DC9991B41CFE334CFB62EC4F986EB955D1DFEC4CE67F61`.
+- QA Q7: final merge gate remains i18n, typecheck, Vitest, pytest, agent evals, audit, package,
+  plus `git diff --check` and no unrelated staged files.
+
+Wave 7 results:
+
+- Runtime confirmed standby. A1-A6 runtime work must stay parked until the current HQ
+  safety/release slice is committed or explicitly approved for integration. Highest-risk future
+  merge point remains `packages/shared/src/events.ts`: add the `task.status` event contract and
+  resumable payload types without regressing the existing `TaskRecordStatus=blocked` slice.
+- UX remains stuck in its stale worktree waiting for approval. HQ visual smoke is the source of
+  truth for current UI acceptance; do not port stale UX worktree changes into main.
+- Release confirmed internal Windows handoff readiness with unsigned-build warning and checksum.
+  Public beta remains blocked by Windows signing, macOS signing/notarization, and placeholder icon
+  quality.
+- QA confirmed current HQ safety/release slice has no known P0/P1 blockers. P2 follow-ups are
+  native-language review for ru/es/pt-BR, future main-process error-code/i18n mapping, and
+  automating visual smoke evidence.
+- HQ reran final gates on 2026-07-06 before any Git operations: i18n, typecheck, Vitest, pytest,
+  agent evals, npm audit, `git diff --check`, and Windows package all passed.
+
+Wave 8 assignments:
+
+- Runtime A8: standby only. When HQ explicitly opens the runtime integration slice, start with the
+  A6 port chunk "event redaction + test harness"; do not touch renderer/release files and do not
+  land runtime code before the current HQ slice is committed.
+- Desktop UX U8: no new code. If the U4 thread unblocks, return status-only acceptance or screenshot
+  paths only. Main already has data-driven running/blocked counts and HQ visual smoke evidence.
+- Release R8: no new package/workflow config. Use the current installer checksum for any internal
+  handoff note and keep public-beta blockers visible: signing/notarization and final icon quality.
+- QA Q8: after user approval for Git operations, verify staged files contain only the current HQ
+  safety/release slice and rerun the short final status check. Keep runtime blocked-event mapping as
+  the first next-slice gate, not a blocker for this slice.
+
+Wave 8 confirmations:
+
+- Runtime confirmed A1-A6 remain parked and A6 chunk 1 is the next runtime port step.
+- Release confirmed the current checksum can be used for internal Windows handoff with the
+  unsigned-build warning.
+- QA confirmed the current slice gates are accepted and staging guard is the only remaining action
+  after explicit user approval for Git operations.
+
+Wave 9 staging plan:
+
+- HQ must not stage, commit, push, or create a PR until the user explicitly asks for Git
+  operations.
+- Future staging allowlist for the current HQ safety/release slice:
+  `.github/workflows/ci.yml`, `.gitignore`, `apps/desktop/electron/github.test.ts`,
+  `apps/desktop/electron/main.ts`, `apps/desktop/electron/taskStore.ts`,
+  `apps/desktop/electron/taskStore.test.ts`, `apps/desktop/package.json`,
+  `apps/desktop/src/App.tsx`, `apps/desktop/src/automationCommands.ts`,
+  `apps/desktop/src/automationCommands.test.ts`, locale JSON files,
+  `apps/desktop/src/styles.css`, `apps/desktop/src/types.ts`, icon assets under
+  `apps/desktop/build/`, `docs/BETA_IMPROVEMENT_PLAN.md`, `docs/RELEASE.md`,
+  `docs/TASKS.md`, `package-lock.json`, and `packages/shared/src/events.ts`.
+- Future staging denylist: unrelated local/generated folders, stale UX worktree changes, parked
+  runtime A1-A6 worktree changes, installer output under `apps/desktop/dist-installers/`, and any
+  local temp smoke harness files.
+- Wave 9 assignments:
+  - Runtime A9: produce a no-code port checklist for A6 chunk 1 only, including exact files, test
+    commands, and how it avoids `TaskRecordStatus=blocked` contract regression.
+  - UX U9: no new work while its thread is stuck; HQ visual smoke remains accepted evidence.
+  - Release R9: keep internal handoff package status-only; do not change config or docs unless the
+    checksum changes after another package run.
+  - QA Q9: prepare a staging acceptance checklist against the allowlist/denylist above and call out
+    any file that needs to be split into a separate commit.
+
+Wave 9 confirmations:
+
+- Runtime A9 returned the A6 chunk 1 port checklist. Files for the first runtime slice:
+  `agent/ai_dev_agent/events.py`, only the `emit_jsonl` redaction part of
+  `agent/ai_dev_agent/runtime.py`, `agent/tests/conftest.py`, `agent/tests/test_events.py`, and
+  only the JSONL/direct-event redaction test from `agent/tests/test_runtime.py`. Gates:
+  targeted pytest for events/runtime, `python -m ruff check agent`, optional full pytest and evals.
+  This chunk must not include `task.status`, resumable metadata, or `TaskRecordStatus` changes.
+- Release R9 confirmed release files need no more work before staging, installer output under
+  `apps/desktop/dist-installers/` must not be staged, and SHA256 must be regenerated after every
+  new `npm run package`.
+- QA Q9 confirmed no split is required if staged files exactly match the HQ safety/release slice.
+  After staging, run `git status --short`, `git diff --cached --check`,
+  `git diff --cached --stat`, i18n, typecheck, Vitest, pytest, agent evals, and npm audit.
+
+Wave 10 preparation:
+
+- Current unstaged diff size before Git operations: 17 modified files, 326 insertions, 97 deletions,
+  plus new icon assets, focused tests, command parser, and this beta plan.
+- GitHub remains unchanged: only remote `main` at `59f7e5a`, no open PRs.
+- Wave 10 assignments:
+  - Runtime A10: prepare a no-code preflight for A6 chunk 2, retry/status events, but do not port it
+    yet. Identify dependencies on chunk 1 and the exact shared TypeScript contract touch points.
+  - Release R10: draft a PR/release packet in text only: title, summary bullets, verification list,
+    installer checksum note, and public-beta blockers.
+  - QA Q10: review the current diff grouping from the 17-file stat and confirm whether the current
+    HQ safety/release slice should stay one commit or be split before staging.
+  - UX U10: no new thread work while U4 is stuck. UX acceptance remains the HQ visual smoke evidence;
+    future UX work should be a fresh branch after current slice lands.
+
+Wave 10 confirmations:
+
+- Runtime A10 confirmed A6 chunk 2 should land after chunk 1. Expected files:
+  `agent/ai_dev_agent/events.py`, `agent/ai_dev_agent/runtime.py`,
+  `agent/tests/test_runtime.py`, `evals/agent/golden_cases.json`,
+  `scripts/run_agent_evals.py`, and `packages/shared/src/events.ts`. Shared contract work:
+  add `task.status`, `agentEventTypes` entry, and `AgentProgressStatus` values while preserving
+  main's existing `TaskRecordStatus=blocked`. Risk: medium due shared event contract.
+- Release R10 drafted the future PR packet. Proposed title: "Prepare beta safety gates and internal
+  release handoff". Verification list: i18n, typecheck, test, pytest, agent evals, npm audit, and
+  package. Checksum note remains
+  `CC49BF39F8670CCC81DC9991B41CFE334CFB62EC4F986EB955D1DFEC4CE67F61`, regenerated after any new
+  package run.
+- QA Q10 confirmed one commit is acceptable if staged files exactly match the HQ safety/release
+  slice. Optional split groups, only if wanted for ownership clarity: docs/CI/release,
+  desktop safety guards, blocked-status slice, and assets/packaging.
+
+Wave 2 gates before merge:
+
+- No unrelated local/generated folders in staging.
+- All UI strings covered in `ru`, `en`, `es`, and `pt-BR`.
+- Default-branch push protection verified in both UI readiness and Electron main guard.
+- Runtime path/resume changes covered by pytest and agent evals.
+- Release changes must run `npm run package` or explicitly document the environment blocker.
+- CI expansion must include `npm run test`, `npm run agent:evals`, and
+  `npm audit --audit-level=moderate` before beta release.
+
+Phase 1 integration checklist:
+
+1. Review the local HQ slice as one safety branch:
+   - `.gitignore`
+   - `apps/desktop/src/automationCommands.ts`
+   - `apps/desktop/src/automationCommands.test.ts`
+   - `apps/desktop/src/App.tsx`
+   - `apps/desktop/electron/main.ts`
+   - `apps/desktop/electron/github.test.ts`
+   - `packages/shared/src/events.ts`
+   - `apps/desktop/src/types.ts`
+   - `apps/desktop/electron/taskStore.ts`
+   - `apps/desktop/electron/taskStore.test.ts`
+   - locale JSON files
+   - `docs/BETA_IMPROVEMENT_PLAN.md`
+   - `docs/TASKS.md`
+2. Keep `apps/desktop/package.json` and `package-lock.json` Electron pin as a separate
+   package-maintenance item unless Release R3 intentionally absorbs it.
+3. Do not include unrelated generated folders in staging.
+4. Run the full gate set immediately before any commit or PR:
+   - `npm run i18n:check`
+   - `npm run typecheck`
+   - `npm run test`
+   - `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`
+   - `npm run agent:evals`
+   - `npm audit --audit-level=moderate`
+5. Only run `npm run package` for release-facing changes or before a beta installer handoff.
+
+Current merge recommendation:
+
+1. Review and commit the local HQ safety + release slice as one beta-hardening branch only if the
+   user asks for Git operations.
+2. Keep runtime A1/A2/A3 worktree changes out of this first merge unless they are explicitly
+   reviewed and ported into main.
+3. After the safety/release slice lands, integrate Runtime A4/A3 event mapping in a separate
+   branch with pytest/evals plus desktop persistence tests.
+4. Do a final real visual smoke before beta handoff, because U2/U3 did not produce a screenshot.
