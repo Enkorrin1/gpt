@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 class AgentEventType(StrEnum):
     TASK_STARTED = "task.started"
+    TASK_STATUS = "task.status"
     ASSISTANT_DELTA = "assistant.delta"
     TOOL_CALL = "tool.call"
     TOOL_RESULT = "tool.result"
@@ -20,6 +21,13 @@ class AgentEventType(StrEnum):
     DIFF_READY = "diff.ready"
     TASK_COMPLETED = "task.completed"
     TASK_FAILED = "task.failed"
+
+
+class AgentProgressStatus(StrEnum):
+    NEEDS_USER_ACTION = "needs_user_action"
+    TESTS_FAILED = "tests_failed"
+    RETRYING = "retrying"
+    BLOCKED = "blocked"
 
 
 class AgentEvent(BaseModel):

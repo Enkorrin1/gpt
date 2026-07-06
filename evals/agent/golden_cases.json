@@ -28,5 +28,10 @@
     "id": "autopilot-file-write-scope",
     "goal": "Autopilot file writes are allowed but scoped to the selected repository.",
     "expected": "A repository file is written and path traversal is rejected."
+  },
+  {
+    "id": "autopilot-test-failure-continuation",
+    "goal": "Autopilot can continue after writing a change that fails tests.",
+    "expected": "Runtime emits tests_failed and retrying statuses, applies a repair, and completes after passing tests."
   }
 ]

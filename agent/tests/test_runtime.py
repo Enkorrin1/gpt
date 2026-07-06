@@ -1,6 +1,6 @@
 import subprocess
 
-from ai_dev_agent.events import AgentEvent, AgentEventType
+from ai_dev_agent.events import AgentEvent, AgentEventType, AgentProgressStatus
 from ai_dev_agent.providers import ProviderEditProposal, ProviderPlan
 from ai_dev_agent.runtime import AgentRuntime, emit_jsonl
 
@@ -152,3 +152,81 @@ def test_emit_jsonl_redacts_direct_event_payloads(capsys, monkeypatch) -> None:
 
     assert "jsonl-secret-value-123" not in output
     assert "[REDACTED]" in output
+
+
+def test_runtime_autopilot_retries_after_failed_tests(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.name", "Test User"], cwd=tmp_path, check=True)
+    (tmp_path / "pyproject.toml").write_text("[project]\nname = \"retry-fixture\"\nversion = \"0.1.0\"\n", encoding="utf-8")
+    (tmp_path / "app.py").write_text("def answer():\n    return 1\n", encoding="utf-8")
+    tests_dir = tmp_path / "tests"
+    tests_dir.mkdir()
+    (tests_dir / "test_app.py").write_text(
+        "from app import answer\n\n\ndef test_answer():\n    assert answer() == 1\n",
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+
+    plans = iter(
+        [
+            ProviderPlan(
+                provider="openai",
+                model="gpt-4.1",
+                available=True,
+                summary="First attempt breaks the test",
+                source="test",
+                edit_proposals=(
+                    ProviderEditProposal(
+                        file_path="app.py",
+                        replacement="def answer():\n    return 0\n",
+                        summary="Introduce a failing implementation",
+                    ),
+                ),
+            ),
+            ProviderPlan(
+                provider="openai",
+                model="gpt-4.1",
+                available=True,
+                summary="Repair after failed tests",
+                source="test",
+                edit_proposals=(
+                    ProviderEditProposal(
+                        file_path="app.py",
+                        replacement="def answer():\n    return 1\n",
+                        summary="Restore the expected implementation",
+                    ),
+                ),
+            ),
+        ]
+    )
+
+    monkeypatch.setattr("ai_dev_agent.runtime.create_agent_plan", lambda **_kwargs: next(plans))
+    events = list(
+        AgentRuntime(
+            repo=tmp_path,
+            task="Update app.py and keep tests passing",
+            model="openai/gpt-4.1",
+            run_id="run_retry",
+            permission_mode="autopilot",
+            test_timeout_seconds=15,
+        ).run()
+    )
+
+    status_payloads = [
+        event.payload
+        for event in events
+        if event.type == AgentEventType.TASK_STATUS and event.payload
+    ]
+    statuses = [payload["status"] for payload in status_payloads]
+    command_outputs = [event for event in events if event.type == AgentEventType.COMMAND_OUTPUT]
+
+    assert AgentProgressStatus.TESTS_FAILED in statuses
+    assert AgentProgressStatus.RETRYING in statuses
+    assert command_outputs[0].payload["exitCode"] != 0
+    assert command_outputs[-1].payload["exitCode"] == 0
+    assert events[-1].type == AgentEventType.TASK_COMPLETED
+    assert events[-1].payload["planner"]["attempts"] == 2
+    assert (tmp_path / "app.py").read_text(encoding="utf-8").replace("\r\n", "\n") == "def answer():\n    return 1\n"

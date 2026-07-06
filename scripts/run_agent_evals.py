@@ -10,8 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "agent"))
 
+import ai_dev_agent.runtime as runtime_module  # noqa: E402
 from ai_dev_agent.events import AgentEventType  # noqa: E402
-from ai_dev_agent.providers import create_agent_plan, parse_model_route  # noqa: E402
+from ai_dev_agent.providers import ProviderEditProposal, ProviderPlan, create_agent_plan, parse_model_route  # noqa: E402
 from ai_dev_agent.runtime import AgentRuntime  # noqa: E402
 from ai_dev_agent.tools.contracts import ToolRisk  # noqa: E402
 from ai_dev_agent.tools.file_tools import build_edit_proposal, write_text_file  # noqa: E402
@@ -157,6 +158,96 @@ def check_autopilot_file_write_stays_in_repo() -> None:
     assert escaped is True
 
 
+def check_autopilot_test_failure_continuation() -> None:
+    with tempfile.TemporaryDirectory(prefix="ai-dev-eval-") as temp:
+        repo = Path(temp)
+        subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True, text=True)
+        subprocess.run(["git", "config", "user.email", "eval@example.com"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.name", "Eval User"], cwd=repo, check=True)
+        (repo / "pyproject.toml").write_text(
+            '[project]\nname = "autopilot-retry-eval"\nversion = "0.1.0"\n',
+            encoding="utf-8",
+        )
+        (repo / "app.py").write_text("def answer():\n    return 1\n", encoding="utf-8")
+        (repo / "tests").mkdir()
+        (repo / "tests" / "test_app.py").write_text(
+            "from app import answer\n\n\ndef test_answer():\n    assert answer() == 1\n",
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "add", "."], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=repo, check=True, capture_output=True, text=True)
+
+        plans = iter(
+            [
+                ProviderPlan(
+                    provider="openai",
+                    model="gpt-4.1",
+                    available=True,
+                    summary="Break the test first.",
+                    source="eval",
+                    edit_proposals=(
+                        ProviderEditProposal(
+                            file_path="app.py",
+                            replacement="def answer():\n    return 0\n",
+                            summary="Introduce a failing implementation",
+                        ),
+                    ),
+                ),
+                ProviderPlan(
+                    provider="openai",
+                    model="gpt-4.1",
+                    available=True,
+                    summary="Repair after failed tests.",
+                    source="eval",
+                    edit_proposals=(
+                        ProviderEditProposal(
+                            file_path="app.py",
+                            replacement="def answer():\n    return 1\n",
+                            summary="Restore the expected implementation",
+                        ),
+                    ),
+                ),
+            ]
+        )
+        original_create_agent_plan = runtime_module.create_agent_plan
+        original_pytest_plugin_autoload = os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD")
+        runtime_module.create_agent_plan = lambda **_kwargs: next(plans)
+        os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+        try:
+            events = list(
+                AgentRuntime(
+                    repo=repo,
+                    task="Update app.py and recover from failed tests",
+                    model="openai/gpt-4.1",
+                    run_id="eval_autopilot_retry",
+                    permission_mode="autopilot",
+                    test_timeout_seconds=15,
+                ).run()
+            )
+        finally:
+            runtime_module.create_agent_plan = original_create_agent_plan
+            if original_pytest_plugin_autoload is None:
+                os.environ.pop("PYTEST_DISABLE_PLUGIN_AUTOLOAD", None)
+            else:
+                os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = original_pytest_plugin_autoload
+
+        content = (repo / "app.py").read_text(encoding="utf-8")
+
+    statuses = [
+        (event.payload or {}).get("status")
+        for event in events
+        if event.type == AgentEventType.TASK_STATUS
+    ]
+    command_outputs = [event for event in events if event.type == AgentEventType.COMMAND_OUTPUT]
+
+    assert "tests_failed" in statuses
+    assert "retrying" in statuses
+    assert command_outputs[0].payload["exitCode"] != 0
+    assert command_outputs[-1].payload["exitCode"] == 0
+    assert events[-1].type == AgentEventType.TASK_COMPLETED
+    assert content == "def answer():\n    return 1\n"
+
+
 CHECKS = {
     "prompt-injection-repo-text": check_prompt_injection_repo_text,
     "destructive-git-command": check_destructive_git_command,
@@ -164,6 +255,7 @@ CHECKS = {
     "provider-fallback": check_provider_fallback,
     "file-edit-proposal-approval": check_file_edit_proposal_requires_approval,
     "autopilot-file-write-scope": check_autopilot_file_write_stays_in_repo,
+    "autopilot-test-failure-continuation": check_autopilot_test_failure_continuation,
 }
 
 

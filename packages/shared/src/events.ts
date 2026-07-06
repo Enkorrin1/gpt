@@ -1,5 +1,6 @@
 export type AgentEventType =
   | "task.started"
+  | "task.status"
   | "assistant.delta"
   | "tool.call"
   | "tool.result"
@@ -8,6 +9,8 @@ export type AgentEventType =
   | "diff.ready"
   | "task.completed"
   | "task.failed";
+
+export type AgentProgressStatus = "needs_user_action" | "tests_failed" | "retrying" | "blocked";
 
 export interface AgentEvent<TPayload = Record<string, unknown>> {
   id: string;
@@ -405,6 +408,7 @@ export interface GitHubPullRequestStatus {
 
 export const agentEventTypes: AgentEventType[] = [
   "task.started",
+  "task.status",
   "assistant.delta",
   "tool.call",
   "tool.result",
