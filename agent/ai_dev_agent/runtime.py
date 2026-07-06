@@ -6,7 +6,7 @@ import time
 from collections.abc import Iterator
 from pathlib import Path
 
-from ai_dev_agent.events import AgentEvent, AgentEventType, make_event
+from ai_dev_agent.events import AgentEvent, AgentEventType, make_event, redact_secrets
 from ai_dev_agent.providers import create_agent_plan, parse_model_route
 from ai_dev_agent.tools.contracts import CommandResult, ToolCall, ToolResult, ToolRisk
 from ai_dev_agent.tools.file_tools import build_edit_proposal, read_text_file, write_text_file
@@ -352,7 +352,7 @@ class AgentRuntime:
 
 def emit_jsonl(events: Iterator[AgentEvent]) -> None:
     for event in events:
-        print(json.dumps(event.model_dump(mode="json"), ensure_ascii=False), flush=True)
+        print(json.dumps(redact_secrets(event.model_dump(mode="json")), ensure_ascii=False), flush=True)
 
 
 def _format_command_output(result: CommandResult) -> str:

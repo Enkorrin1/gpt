@@ -1,8 +1,8 @@
 import subprocess
 
-from ai_dev_agent.events import AgentEventType
+from ai_dev_agent.events import AgentEvent, AgentEventType
 from ai_dev_agent.providers import ProviderEditProposal, ProviderPlan
-from ai_dev_agent.runtime import AgentRuntime
+from ai_dev_agent.runtime import AgentRuntime, emit_jsonl
 
 
 def test_runtime_emits_bounded_git_and_diff_events(tmp_path) -> None:
@@ -136,3 +136,19 @@ def test_runtime_autopilot_writes_file(tmp_path, monkeypatch) -> None:
     assert changed_event.payload["filePath"] == "README.md"
     assert changed_event.payload["writesFile"] is True
     assert readme.read_text(encoding="utf-8").replace("\r\n", "\n") == "hello\nautopilot\n"
+
+
+def test_emit_jsonl_redacts_direct_event_payloads(capsys, monkeypatch) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", "jsonl-secret-value-123")
+    event = AgentEvent(
+        runId="run_jsonl",
+        type=AgentEventType.TOOL_RESULT,
+        message="tool leaked jsonl-secret-value-123",
+        payload={"stdout": "token jsonl-secret-value-123"},
+    )
+
+    emit_jsonl(iter([event]))
+    output = capsys.readouterr().out
+
+    assert "jsonl-secret-value-123" not in output
+    assert "[REDACTED]" in output
