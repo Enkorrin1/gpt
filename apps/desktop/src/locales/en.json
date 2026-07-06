@@ -200,11 +200,15 @@
   "resume": {
     "blockedHint": "The run is blocked and needs user input before it can continue.",
     "blockedTitle": "Run blocked",
+    "busyHint": "Wait for the active agent run to finish before continuing this blocked run.",
     "continuation": "Continuation {{id}}",
     "continueAction": "Continue",
+    "continueFailed": "Could not continue the blocked run.",
+    "continueHint": "Start a new agent run with this blocked context and your current instructions.",
+    "continuingAction": "Continuing",
     "reason": "Reason: {{reason}}",
     "resumableTitle": "Ready to continue",
-    "unavailableHint": "Resume execution is not wired in this slice; add instructions in the task input for now.",
+    "unavailableHint": "Continue is available in the desktop app when a resumable blocked run is selected.",
     "unknownReason": "blocked"
   },
   "review": {

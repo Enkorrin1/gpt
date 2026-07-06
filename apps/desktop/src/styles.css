@@ -894,6 +894,7 @@ button {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .resume-content p {
@@ -904,11 +905,33 @@ button {
   min-width: 96px;
   height: 34px;
   padding: 0 12px;
+  color: #1d1302;
+  background: var(--yellow);
+  border-color: rgba(255, 214, 102, 0.72);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.resume-action:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.resume-action:disabled {
   color: #97a3b5;
   background: #202938;
   border-color: rgba(240, 180, 41, 0.18);
-  font-weight: 700;
   cursor: default;
+}
+
+.resume-error {
+  margin: 0 0 8px 74px;
+  padding: 8px 12px;
+  color: #ffc2c2;
+  font-size: 12px;
+  background: rgba(248, 81, 73, 0.1);
+  border: 1px solid rgba(248, 81, 73, 0.22);
+  border-radius: var(--radius);
 }
 
 .approval-card {
@@ -1531,6 +1554,7 @@ button {
   background: transparent;
   border: 0;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .check-card button:disabled {

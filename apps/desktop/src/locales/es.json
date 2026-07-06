@@ -200,11 +200,15 @@
   "resume": {
     "blockedHint": "La ejecución está bloqueada y necesita entrada del usuario antes de continuar.",
     "blockedTitle": "Ejecución bloqueada",
+    "busyHint": "Espera a que termine la ejecución activa del agente antes de continuar esta ejecución bloqueada.",
     "continuation": "Continuación {{id}}",
     "continueAction": "Continuar",
+    "continueFailed": "No se pudo continuar la ejecución bloqueada.",
+    "continueHint": "Inicia una nueva ejecución del agente con este contexto bloqueado y tus instrucciones actuales.",
+    "continuingAction": "Continuando",
     "reason": "Motivo: {{reason}}",
     "resumableTitle": "Lista para continuar",
-    "unavailableHint": "La reanudación de la ejecución aún no está conectada en este corte; por ahora agrega instrucciones en el campo de tarea.",
+    "unavailableHint": "Continuar está disponible en la app de escritorio cuando hay una ejecución bloqueada reanudable seleccionada.",
     "unknownReason": "bloqueada"
   },
   "review": {

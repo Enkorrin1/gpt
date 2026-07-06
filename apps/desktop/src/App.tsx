@@ -61,7 +61,7 @@ import type {
   TaskRecord
 } from "@ai-dev/shared";
 import { isCommitAndPushPrompt } from "./automationCommands";
-import { getResumableRunState } from "./agentResume";
+import { buildResumePrompt, getResumableRunState } from "./agentResume";
 
 type RightTab = "diff" | "github";
 type DiffViewMode = "unified" | "split";
@@ -767,6 +767,7 @@ export function App() {
   const [prompt, setPrompt] = useState("");
   const [liveEvents, setLiveEvents] = useState<AgentEvent[]>([]);
   const [isRunning, setIsRunning] = useState(false);
+  const [isContinuingRun, setIsContinuingRun] = useState(false);
   const [selectedDiffPath, setSelectedDiffPath] = useState<string | undefined>();
   const [fileDiff, setFileDiff] = useState<GitFileDiff | undefined>();
   const [fileReviews, setFileReviews] = useState<FileReviewRecord[]>([]);
@@ -801,6 +802,7 @@ export function App() {
   const [pullRequestError, setPullRequestError] = useState<string | undefined>();
   const [githubAuthError, setGithubAuthError] = useState<string | undefined>();
   const [settingsError, setSettingsError] = useState<string | undefined>();
+  const [resumeRunError, setResumeRunError] = useState<string | undefined>();
   const [settingsSaved, setSettingsSaved] = useState(false);
   const [taskBranchError, setTaskBranchError] = useState<string | undefined>();
   const [commitDraftSavedAt, setCommitDraftSavedAt] = useState<string | undefined>();
@@ -997,6 +999,7 @@ export function App() {
     void loadCommitDraft(activeTask?.id);
     void loadTaskCommit(activeTask?.id);
     void loadPullRequestContext(activeTask?.id);
+    setResumeRunError(undefined);
   }, [activeTask?.id, loadCommitDraft, loadPullRequestContext, loadTaskCommit]);
 
   const storedRunEvents = useMemo(() => runs.flatMap((run) => run.events), [runs]);
@@ -1020,6 +1023,12 @@ export function App() {
   const showResumeState = activeTask?.status === "blocked" || Boolean(resumableRunState);
   const resumePrompt = resumableRunState?.resumePrompt ?? t("resume.blockedHint");
   const resumeReason = resumableRunState?.resumeReason ?? t("resume.unknownReason");
+  const canContinueBlockedRun = Boolean(window.desktop && activeTask && resumableRunState?.canResume && !isRunning && !isContinuingRun);
+  const resumeActionTitle = canContinueBlockedRun
+    ? t("resume.continueHint")
+    : isRunning || isContinuingRun
+      ? t("resume.busyHint")
+      : t("resume.unavailableHint");
   const repoLabel = gitStatus?.isGitRepo ? gitStatus.repoName : repoLabelFromPath(repoPath) || t("repo.notSelected");
   const branchLabel = gitStatus?.isGitRepo ? gitStatus.branch : isDemoPreview ? "feature/enable-oauth" : t("repo.noBranch");
   const visibleChangedFiles = useMemo(() => {
@@ -1338,6 +1347,55 @@ export function App() {
           message: error instanceof Error ? error.message : t("feed.startFailed")
         }
       ]);
+    }
+  }
+
+  async function continueBlockedRun() {
+    if (!window.desktop || !activeTask || !resumableRunState?.canResume || isRunning || isContinuingRun) {
+      return;
+    }
+
+    const taskContext = activeTask.description ? `${activeTask.title}\n\n${activeTask.description}` : activeTask.title;
+    const continuationTask = buildResumePrompt({
+      originalTask: taskContext,
+      userInstruction: prompt,
+      resume: resumableRunState
+    });
+
+    setIsRunning(true);
+    setIsContinuingRun(true);
+    setResumeRunError(undefined);
+    setPullRequestError(undefined);
+
+    try {
+      const response = await window.desktop.startAgentRun({
+        repoPath: activeTask.repoPath || repoPathForAgent,
+        task: continuationTask,
+        model: currentModelRoute,
+        taskId: activeTask.id,
+        runTests: true,
+        permissionMode: agentPermissionMode
+      });
+      setPrompt("");
+      setActiveTaskId(response.taskId);
+      await loadTasks();
+      await loadRuns(response.taskId);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : t("resume.continueFailed");
+      setIsRunning(false);
+      setResumeRunError(message);
+      setLiveEvents((current) => [
+        ...current,
+        {
+          id: `evt_resume_failed_${Date.now()}`,
+          runId: activeTask.activeRunId ?? "run_resume_failed",
+          type: "task.failed",
+          ts: new Date().toISOString(),
+          message
+        }
+      ]);
+    } finally {
+      setIsContinuingRun(false);
     }
   }
 
@@ -2061,12 +2119,19 @@ export function App() {
                   <span>{t("resume.reason", { reason: resumeReason })}</span>
                 </div>
                 {resumableRunState?.canResume ? (
-                  <button className="resume-action" type="button" disabled title={t("resume.unavailableHint")}>
-                    {t("resume.continueAction")}
+                  <button
+                    className="resume-action"
+                    type="button"
+                    disabled={!canContinueBlockedRun}
+                    title={resumeActionTitle}
+                    onClick={() => void continueBlockedRun()}
+                  >
+                    {isContinuingRun ? t("resume.continuingAction") : t("resume.continueAction")}
                   </button>
                 ) : null}
               </section>
             ) : null}
+            {resumeRunError ? <div className="resume-error">{resumeRunError}</div> : null}
             {pendingTestApproval ? (
               <TestApprovalCard
                 approval={pendingTestApproval}
@@ -2362,8 +2427,8 @@ export function App() {
                     {resumableRunState?.continuationId ? <small>{t("resume.continuation", { id: resumableRunState.continuationId })}</small> : null}
                   </div>
                   {resumableRunState?.canResume ? (
-                    <button type="button" disabled title={t("resume.unavailableHint")}>
-                      {t("resume.continueAction")}
+                    <button type="button" disabled={!canContinueBlockedRun} title={resumeActionTitle} onClick={() => void continueBlockedRun()}>
+                      {isContinuingRun ? t("resume.continuingAction") : t("resume.continueAction")}
                     </button>
                   ) : null}
                 </div>

@@ -200,11 +200,15 @@
   "resume": {
     "blockedHint": "A execução está bloqueada e precisa de entrada do usuário antes de continuar.",
     "blockedTitle": "Execução bloqueada",
+    "busyHint": "Aguarde a execução ativa do agente terminar antes de continuar esta execução bloqueada.",
     "continuation": "Continuação {{id}}",
     "continueAction": "Continuar",
+    "continueFailed": "Não foi possível continuar a execução bloqueada.",
+    "continueHint": "Inicie uma nova execução do agente com este contexto bloqueado e suas instruções atuais.",
+    "continuingAction": "Continuando",
     "reason": "Motivo: {{reason}}",
     "resumableTitle": "Pronta para continuar",
-    "unavailableHint": "A retomada da execução ainda não está conectada neste recorte; por enquanto, adicione instruções no campo da tarefa.",
+    "unavailableHint": "Continuar está disponível no aplicativo desktop quando uma execução bloqueada retomável está selecionada.",
     "unknownReason": "bloqueada"
   },
   "review": {
