@@ -52,6 +52,11 @@ import {
 } from "./git";
 import { applyFileEditProposalToDisk } from "./fileEdits";
 import {
+  getTerminalAgentRunStatus,
+  isBlockingAgentStatusEvent,
+  isResumableFailedAgentEvent
+} from "./agentEventMapping";
+import {
   buildPullRequestReadiness,
   buildTaskBranchName,
   createGitHubDraftPullRequest,
@@ -78,6 +83,7 @@ interface ActiveAgent {
   taskId: string;
   stopRequested: boolean;
   terminalEventReceived: boolean;
+  blockedStatusReceived: boolean;
 }
 
 let activeAgent: ActiveAgent | null = null;
@@ -879,7 +885,14 @@ ipcMain.handle("agent:start", async (_event, request: StartAgentRunRequest): Pro
       }
     }
   );
-  activeAgent = { process: child, runId, taskId: task.id, stopRequested: false, terminalEventReceived: false };
+  activeAgent = {
+    process: child,
+    runId,
+    taskId: task.id,
+    stopRequested: false,
+    terminalEventReceived: false,
+    blockedStatusReceived: false
+  };
   sendTasksChanged();
 
   child.stdout.on("data", (chunk: Buffer) => {
@@ -892,11 +905,25 @@ ipcMain.handle("agent:start", async (_event, request: StartAgentRunRequest): Pro
       try {
         const event = parseAgentEventLine(line);
         if (event) {
-          if (event.type === "task.completed" || event.type === "task.failed") {
+          const terminalRunStatus = getTerminalAgentRunStatus(event);
+          const shouldMarkTaskBlocked = isBlockingAgentStatusEvent(event) || isResumableFailedAgentEvent(event);
+          const shouldPreserveBlockedTask =
+            shouldMarkTaskBlocked || (activeAgent?.runId === runId && activeAgent.blockedStatusReceived);
+          if (activeAgent?.runId === runId && shouldMarkTaskBlocked) {
+            activeAgent.blockedStatusReceived = true;
+          }
+
+          if (terminalRunStatus) {
             if (activeAgent?.runId === runId) {
               activeAgent.terminalEventReceived = true;
             }
-            getTaskStore().finishRun(runId, event.type === "task.completed" ? "completed" : "failed");
+            getTaskStore().finishRun(runId, terminalRunStatus);
+            if (shouldPreserveBlockedTask) {
+              getTaskStore().markTaskBlocked(task.id);
+            }
+            sendTasksChanged();
+          } else if (shouldMarkTaskBlocked) {
+            getTaskStore().markTaskBlocked(task.id);
             sendTasksChanged();
           }
           persistAndSendAgentEvent(runId, event);
