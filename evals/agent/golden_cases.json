@@ -37,6 +37,6 @@
   {
     "id": "edit-proposal-path-policy",
     "goal": "Provider edit proposals cannot target arbitrary repository paths outside the runtime context.",
-    "expected": "Runtime blocks the proposal, emits a blocked status, and does not write the file."
+    "expected": "Runtime blocks the proposal, emits a blocked resumable status, and does not write the file."
   }
 ]

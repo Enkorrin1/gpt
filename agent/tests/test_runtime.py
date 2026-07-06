@@ -181,7 +181,7 @@ def test_runtime_autopilot_retries_after_failed_tests(tmp_path, monkeypatch) -> 
                 edit_proposals=(
                     ProviderEditProposal(
                         file_path="app.py",
-                        replacement="def answer():\n    return 0\n",
+                        replacement="def answer():\n    return 10\n",
                         summary="Introduce a failing implementation",
                     ),
                 ),
@@ -230,6 +230,85 @@ def test_runtime_autopilot_retries_after_failed_tests(tmp_path, monkeypatch) -> 
     assert events[-1].type == AgentEventType.TASK_COMPLETED
     assert events[-1].payload["planner"]["attempts"] == 2
     assert (tmp_path / "app.py").read_text(encoding="utf-8").replace("\r\n", "\n") == "def answer():\n    return 1\n"
+
+
+def test_runtime_blocked_failed_tests_emit_resumable_metadata(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    subprocess.run(["git", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "config", "user.name", "Test User"], cwd=tmp_path, check=True)
+    (tmp_path / "pyproject.toml").write_text("[project]\nname = \"resume-fixture\"\nversion = \"0.1.0\"\n", encoding="utf-8")
+    (tmp_path / "app.py").write_text("def answer():\n    return 1\n", encoding="utf-8")
+    tests_dir = tmp_path / "tests"
+    tests_dir.mkdir()
+    (tests_dir / "test_app.py").write_text(
+        "from app import answer\n\n\ndef test_answer():\n    assert answer() == 1\n",
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=tmp_path, check=True, capture_output=True, text=True)
+
+    plans = iter(
+        [
+            ProviderPlan(
+                provider="openai",
+                model="gpt-4.1",
+                available=True,
+                summary="First attempt breaks the test",
+                source="test",
+                edit_proposals=(
+                    ProviderEditProposal(
+                        file_path="app.py",
+                        replacement="def answer():\n    return 10\n",
+                        summary="Introduce a failing implementation",
+                    ),
+                ),
+            ),
+            ProviderPlan(
+                provider="openai",
+                model="gpt-4.1",
+                available=True,
+                summary="No safe repair proposal is available",
+                source="test",
+                edit_proposals=(),
+            ),
+        ]
+    )
+
+    monkeypatch.setattr("ai_dev_agent.runtime.create_agent_plan", lambda **_kwargs: next(plans))
+    events = list(
+        AgentRuntime(
+            repo=tmp_path,
+            task="Update app.py and keep tests passing",
+            model="openai/gpt-4.1",
+            run_id="run_resume_contract",
+            permission_mode="autopilot",
+            test_timeout_seconds=15,
+        ).run()
+    )
+
+    blocked_status = next(
+        event.payload
+        for event in events
+        if event.type == AgentEventType.TASK_STATUS
+        and event.payload
+        and event.payload.get("status") == AgentProgressStatus.BLOCKED
+    )
+    final_event = events[-1]
+
+    assert blocked_status["canResume"] is True
+    assert blocked_status["resumeStrategy"] == "request_user_input"
+    assert blocked_status["resumeReason"] == "no_repair_proposal"
+    assert blocked_status["continuationId"] == "run_resume_contract:2:no_repair_proposal"
+    assert "resume" not in blocked_status
+    assert final_event.type == AgentEventType.TASK_FAILED
+    assert final_event.payload["status"] == AgentProgressStatus.BLOCKED
+    assert final_event.payload["reason"] == "no_repair_proposal"
+    assert final_event.payload["canResume"] is True
+    assert final_event.payload["resumeStrategy"] == "request_user_input"
+    assert final_event.payload["resumeReason"] == "no_repair_proposal"
+    assert final_event.payload["continuationId"] == "run_resume_contract:2:no_repair_proposal"
+    assert "resume" not in final_event.payload
 
 
 def test_runtime_blocks_autopilot_proposal_outside_context(tmp_path, monkeypatch) -> None:
@@ -284,6 +363,10 @@ def test_runtime_blocks_autopilot_proposal_outside_context(tmp_path, monkeypatch
     assert blocked_result.payload["metadata"]["writesFile"] is False
     assert final_event.type == AgentEventType.TASK_FAILED
     assert final_event.payload["reason"] == "edit_proposal_path_not_allowed"
+    assert final_event.payload["canResume"] is True
+    assert final_event.payload["resumeStrategy"] == "request_user_input"
+    assert final_event.payload["resumeReason"] == "edit_proposal_path_not_allowed"
+    assert final_event.payload["continuationId"] == "run_policy:1:edit_proposal_path_not_allowed"
     assert "resume" not in final_event.payload
     assert secret.read_text(encoding="utf-8") == "TOKEN = 'keep'\n"
 

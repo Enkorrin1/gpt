@@ -198,6 +198,7 @@ class AgentRuntime:
                         "attempt": attempt,
                         "reason": "edit_proposal_path_not_allowed",
                         "nextAction": "Mention the intended new file path explicitly or choose an existing context file.",
+                        **self._blocked_continuation("edit_proposal_path_not_allowed", attempt),
                     },
                 )
                 break
@@ -316,6 +317,7 @@ class AgentRuntime:
                         "attempt": attempt,
                         "reason": "no_repair_proposal",
                         "nextAction": "Review test output or continue with additional instructions.",
+                        **self._blocked_continuation("no_repair_proposal", attempt),
                     },
                 )
                 break
@@ -357,19 +359,22 @@ class AgentRuntime:
                         can_retry = attempt < max_attempts
                         tests_unresolved = True
                         blocked_reason = "tests_failed"
+                        status_payload: dict[str, object] = {
+                            "attempt": attempt,
+                            "canRetry": can_retry,
+                            "nextAction": (
+                                "Retrying with failed test output."
+                                if can_retry
+                                else "Review test output or continue with additional instructions."
+                            ),
+                            "test": test_result.model_dump(mode="json"),
+                        }
+                        if not can_retry:
+                            status_payload.update(self._blocked_continuation("tests_failed", attempt))
                         yield self._status_event(
                             AgentProgressStatus.TESTS_FAILED,
                             "Tests failed after Autopilot edits",
-                            {
-                                "attempt": attempt,
-                                "canRetry": can_retry,
-                                "nextAction": (
-                                    "Retrying with failed test output."
-                                    if can_retry
-                                    else "Review test output or continue with additional instructions."
-                                ),
-                                "test": test_result.model_dump(mode="json"),
-                            },
+                            status_payload,
                         )
                         if can_retry:
                             yield self._status_event(
@@ -420,6 +425,12 @@ class AgentRuntime:
                         "reason": "test_approval_required",
                         "command": test_detection["command"],
                         "nextAction": "Approve test execution or rerun with Autopilot.",
+                        **self._continuation_fields(
+                            reason="test_approval_required",
+                            attempt=attempt,
+                            strategy="request_approval",
+                            prompt="Approve test execution or rerun with Autopilot.",
+                        ),
                     },
                 )
             break
@@ -440,6 +451,7 @@ class AgentRuntime:
         final_planner_result = planner_results[-1]
         if tests_unresolved:
             final_blocked_reason = blocked_reason or "tests_failed"
+            continuation = self._blocked_continuation(final_blocked_reason, len(planner_results))
             blocked_message = (
                 "Autopilot is blocked by edit proposal path policy"
                 if final_blocked_reason == "edit_proposal_path_not_allowed"
@@ -457,6 +469,7 @@ class AgentRuntime:
                         else "Review test output or continue with additional instructions."
                     ),
                     "test": test_result.model_dump(mode="json") if test_result else None,
+                    **continuation,
                 },
             )
             yield make_event(
@@ -474,6 +487,7 @@ class AgentRuntime:
                     "permissionMode": self.permission_mode,
                     "status": AgentProgressStatus.BLOCKED,
                     "reason": final_blocked_reason,
+                    **continuation,
                 },
             )
             return
@@ -555,6 +569,37 @@ class AgentRuntime:
             message=message,
             payload={"status": status, **(payload or {})},
         )
+
+    def _blocked_continuation(self, reason: str, attempt: int) -> dict[str, object]:
+        prompts = {
+            "edit_proposal_path_not_allowed": (
+                "Continue by naming an existing context file or an explicitly requested new safe file path."
+            ),
+            "no_repair_proposal": "Continue with additional repair instructions after reviewing the test output.",
+            "tests_failed": "Continue with additional repair instructions after reviewing the test output.",
+        }
+        return self._continuation_fields(
+            reason=reason,
+            attempt=attempt,
+            strategy="request_user_input",
+            prompt=prompts.get(reason, "Continue with additional instructions."),
+        )
+
+    def _continuation_fields(
+        self,
+        *,
+        reason: str,
+        attempt: int,
+        strategy: str,
+        prompt: str,
+    ) -> dict[str, object]:
+        return {
+            "canResume": True,
+            "resumeStrategy": strategy,
+            "resumeReason": reason,
+            "resumePrompt": prompt,
+            "continuationId": f"{self.run_id}:{attempt}:{reason}",
+        }
 
 
 def emit_jsonl(events: Iterator[AgentEvent]) -> None:

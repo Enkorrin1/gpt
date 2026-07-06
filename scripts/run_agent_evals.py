@@ -188,7 +188,7 @@ def check_autopilot_test_failure_continuation() -> None:
                     edit_proposals=(
                         ProviderEditProposal(
                             file_path="app.py",
-                            replacement="def answer():\n    return 0\n",
+                            replacement="def answer():\n    return 10\n",
                             summary="Introduce a failing implementation",
                         ),
                     ),
@@ -308,6 +308,10 @@ def check_edit_proposal_path_policy() -> None:
     assert "blocked" in statuses
     assert events[-1].type == AgentEventType.TASK_FAILED
     assert events[-1].payload["reason"] == "edit_proposal_path_not_allowed"
+    assert events[-1].payload["canResume"] is True
+    assert events[-1].payload["resumeStrategy"] == "request_user_input"
+    assert events[-1].payload["resumeReason"] == "edit_proposal_path_not_allowed"
+    assert events[-1].payload["continuationId"] == "eval_path_policy:1:edit_proposal_path_not_allowed"
     assert "resume" not in events[-1].payload
     assert content == "VALUE = 'keep'\n"
 

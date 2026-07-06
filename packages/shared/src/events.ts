@@ -11,6 +11,7 @@ export type AgentEventType =
   | "task.failed";
 
 export type AgentProgressStatus = "needs_user_action" | "tests_failed" | "retrying" | "blocked";
+export type AgentResumeStrategy = "request_user_input" | "request_approval";
 
 export interface AgentEvent<TPayload = Record<string, unknown>> {
   id: string;
@@ -23,6 +24,32 @@ export interface AgentEvent<TPayload = Record<string, unknown>> {
 
 export type TaskRecordStatus = "queued" | "running" | "blocked" | "review" | "done" | "failed";
 export type AgentRunStatus = "running" | "completed" | "failed";
+
+export interface AgentContinuationMetadata {
+  canResume?: boolean;
+  resumeStrategy?: AgentResumeStrategy;
+  resumeReason?: string;
+  resumePrompt?: string;
+  continuationId?: string;
+}
+
+export interface AgentTaskStatusPayload extends AgentContinuationMetadata {
+  status: AgentProgressStatus;
+  reason?: string;
+  attempt?: number;
+  nextAction?: string;
+  canRetry?: boolean;
+  test?: Record<string, unknown> | null;
+}
+
+export interface AgentTaskFailedPayload extends AgentContinuationMetadata {
+  status?: AgentProgressStatus | TaskRecordStatus;
+  reason?: string;
+  changedFiles?: number;
+  testsPassed?: boolean | null;
+  permissionMode?: AgentPermissionMode;
+  planner?: Record<string, unknown>;
+}
 
 export interface TaskRecord {
   id: string;
