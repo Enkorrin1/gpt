@@ -1,0 +1,110 @@
+# PR Opening Packet
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+This packet is the ready-to-use pull request handoff for the accepted
+beta-hardening stack.
+
+## Current Status
+
+- Local branch: `codex/native-chip-keyboard-smoke`
+- Local head: `2434a25 Add localized command chip keyboard smoke`
+- Base branch: `main`
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh pr list` is blocked until `gh auth login` or `GH_TOKEN` is
+  configured.
+- GitHub connector repo permissions are read-only for this repository
+  (`pull=true`, `push=false`).
+- Draft PR creation through the GitHub connector was attempted and blocked by
+  GitHub with `422 must be a collaborator`.
+
+## Open PR URL
+
+Use this URL from a signed-in GitHub account with collaborator permissions:
+
+```text
+https://github.com/Enkorrin1/gpt/compare/main...codex/native-chip-keyboard-smoke?quick_pull=1
+```
+
+Alternative GitHub URL:
+
+```text
+https://github.com/Enkorrin1/gpt/pull/new/codex/native-chip-keyboard-smoke
+```
+
+## Suggested Title
+
+```text
+Prepare beta autopilot safety, resume, and command workflows
+```
+
+## Suggested Body
+
+```markdown
+## Summary
+
+- hardens beta release safety gates, release handoff docs, and internal installer status
+- adds runtime redaction, retry/status events, edit-proposal path policy, and resumable continuation contracts
+- persists resumable blocked runs in the desktop task model and wires guarded continuation from the renderer
+- adds structured chat commands plus discoverable composer chips for tests, commit, push, PR, and commit & push
+- refines command chip accessibility/state semantics and adds focused renderer helper coverage
+- closes native-language command chip keyboard smoke across `ru`, `en`, `es`, and `pt-BR`
+
+## Verification
+
+Pre-PR gates on `codex/native-chip-keyboard-smoke` (`2434a25`):
+
+- `git status --short --branch` clean against `origin/codex/native-chip-keyboard-smoke`
+- `git diff --check`
+- `npm run i18n:check` - 261 keys across 4 locales
+- `npm run typecheck`
+- `npm run test` - 40 Vitest tests passed
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests` - 20 tests passed
+- `npm run agent:evals` - 8 eval cases passed
+- `npm audit --audit-level=moderate` - 0 vulnerabilities
+- renderer isolation grep in `apps/desktop/src` - no direct Node/Electron API matches
+- `npm --workspace apps/desktop run build`
+- built-renderer Chrome smoke for command chips across `en`, `ru`, `es`, and `pt-BR` at `1240x760` and `720x760`
+
+## Release Notes
+
+- Open this as a draft review PR for the accepted beta-hardening stack.
+- No package rebuild or checksum refresh is required for the Wave 19-23 renderer/test/docs tail.
+- Wave 22 smoke uses the built renderer in browser fallback mode; it does not claim packaged Electron shell coverage.
+- Public beta is still blocked by Windows signing, macOS signing/notarization, final icon quality, and the final public release/update path.
+
+## Merge Order
+
+1. `codex/beta-safety-release` - `584ee9b`
+2. `codex/runtime-redaction-harness` - `7b195e1`
+3. `codex/runtime-status-events` - `53dec8d`
+4. `codex/runtime-path-policy` - `8f21aca`
+5. `codex/runtime-resume-contract` - `1349778`
+6. `codex/desktop-blocked-mapping` - `b4fa00a`
+7. `codex/renderer-blocked-resume` - `1c099aa`
+8. `codex/blocked-run-continue` - `a74a414`
+9. `codex/structured-chat-commands` - `b6dae9e`
+10. `codex/command-affordance-chips` - `7501b51`
+11. `codex/command-chip-state-model` - `353eb93`
+12. `codex/stack-merge-readiness` - `d7e4c21`
+13. `codex/native-chip-keyboard-smoke` - `2434a25`
+
+## Rollback
+
+- Revert tail UI command-chip branches in reverse order for command UI regressions.
+- Revert blocked/resume branches together if continuation metadata mapping regresses.
+- Stop before runtime branches and rerun pytest/evals if runtime policy/status behavior regresses.
+- Do not refresh installer artifacts from this PR unless Release explicitly requests a package handoff refresh.
+```
+
+## Unblock Paths
+
+1. Open the PR manually from the URL above while signed into a GitHub account
+   with collaborator permissions.
+2. Run `gh auth login` locally with a collaborator account, then create a draft
+   PR with the title/body above.
+3. Add the GitHub connector identity as a collaborator, then retry connector PR
+   creation.
+
+Do not merge until the full PR gate set in `docs/STACK_MERGE_READINESS.md`
+passes on the final review branch.

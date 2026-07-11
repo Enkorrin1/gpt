@@ -126,6 +126,15 @@ Wave 22 evidence:
 - This smoke uses the built renderer in browser fallback mode; it does not claim
   packaged Electron shell coverage.
 
+Wave 23 PR-opening status:
+
+- Draft PR opening from `codex/native-chip-keyboard-smoke` into `main` was
+  attempted through the GitHub connector.
+- GitHub rejected the attempt with `422 must be a collaborator` because the
+  connector has read-only repo permissions.
+- Use `docs/PR_OPENING_PACKET.md` to open the draft PR manually or after local
+  `gh auth login` is configured with a collaborator account.
+
 ## PR Packet
 
 Suggested title:

@@ -781,3 +781,74 @@ Wave 22 evidence:
 - Smoke ran against the built renderer in browser fallback mode; Electron shell,
   native menu, and packaged-app behavior remain covered by the broader release
   gates rather than this specific keyboard pass.
+
+## Wave 23: Draft PR Opening Handoff
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Current stack:
+
+1. `codex/beta-safety-release`
+2. `codex/runtime-redaction-harness`
+3. `codex/runtime-status-events`
+4. `codex/runtime-path-policy`
+5. `codex/runtime-resume-contract`
+6. `codex/desktop-blocked-mapping`
+7. `codex/renderer-blocked-resume`
+8. `codex/blocked-run-continue`
+9. `codex/structured-chat-commands`
+10. `codex/command-affordance-chips`
+11. `codex/command-chip-state-model`
+12. `codex/stack-merge-readiness`
+13. `codex/native-chip-keyboard-smoke`
+
+Scope:
+
+- Attempt to open the accepted beta-hardening stack as a draft PR from
+  `codex/native-chip-keyboard-smoke` into `main`.
+- Preserve the aggregate draft PR body, merge order, release blockers, and
+  verification list in a local handoff packet.
+- Record the exact GitHub blocker instead of silently treating PR creation as
+  complete.
+- Keep code, runtime contracts, UI copy, localization dictionaries, package
+  metadata, installer artifacts, and GitHub auth storage untouched.
+
+Status:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh pr list` remains blocked until `gh auth login` or `GH_TOKEN`.
+- GitHub connector can read the repo but reports no collaborator/write
+  permissions.
+- Draft PR creation via connector was attempted and GitHub returned
+  `422 must be a collaborator`.
+
+Agent assignments:
+
+- Runtime A23: review the PR body after opening or manual handoff. Confirm the
+  runtime section preserves redaction, retry/status events, path policy, flat
+  continuation metadata, pytest, and agent evals.
+- Desktop UX U23: review PR evidence for blocked/resumable display, guarded
+  Continue, structured commands, command chips, chip state model, and Wave 22
+  localized keyboard smoke.
+- Release R23: choose final review strategy after auth is available: keep the
+  aggregate draft PR for review or split into sequential branch PRs before
+  merge.
+- QA Q23: confirm the final PR gate list, renderer isolation grep, i18n status,
+  unrelated-artifact exclusion, and no-P0/P1 blocker status.
+
+Pre-PR gates run on `codex/native-chip-keyboard-smoke`:
+
+- `git status --short --branch`
+- `git diff --check`
+- `npm run i18n:check`
+- `npm run typecheck`
+- `npm run test`
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`
+- `npm run agent:evals`
+- `npm audit --audit-level=moderate`
+- Renderer isolation grep in `apps/desktop/src`
+- `npm --workspace apps/desktop run build`
+
+Primary output:
+
+- `docs/PR_OPENING_PACKET.md`
