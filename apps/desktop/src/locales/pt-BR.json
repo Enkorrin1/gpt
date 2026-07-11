@@ -9,13 +9,20 @@
   },
   "automation": {
     "autopilotMode": "Autopilot",
+    "commitCommandBlocked": "O commit fica disponível depois que a tarefa é aprovada, todos os arquivos alterados são revisados e o rascunho do commit é salvo.",
     "commitPush": "Commit e push",
     "commitPushCompleted": "Commit criado e enviado para {{branch}}.",
+    "commitPushCommandBlocked": "Commit e push só está disponível para uma tarefa selecionada em um repositório Git e em uma branch de trabalho.",
     "commitPushFailed": "Não foi possível fazer commit e push das alterações.",
     "commitPushing": "Fazendo commit e push",
+    "createPrCommandBlocked": "Criar PR fica disponível depois de um commit enviado, autenticação do GitHub e sem bloqueios de prontidão.",
     "modeLabel": "Modo de permissão do agente",
+    "pushCommandBlocked": "Push só está disponível depois que esta tarefa tem um commit salvo e não há alterações sem commit.",
+    "pushCompleted": "Enviado para {{branch}}.",
     "reviewMode": "Revisão",
-    "taskMissing": "Selecione uma tarefa antes de fazer commit e push."
+    "runTestsBusy": "Aguarde a execução ativa do agente terminar antes de executar os testes.",
+    "taskMissing": "Selecione uma tarefa antes de fazer commit e push.",
+    "taskMissingForCommand": "Selecione uma tarefa antes de executar este comando."
   },
   "approval": {
     "applyAllEdits": "Aplicar tudo",

@@ -60,7 +60,7 @@ import type {
   ProjectRecord,
   TaskRecord
 } from "@ai-dev/shared";
-import { isCommitAndPushPrompt } from "./automationCommands";
+import { detectAutomationCommand, type AutomationCommand } from "./automationCommands";
 import { buildResumePrompt, getResumableRunState } from "./agentResume";
 
 type RightTab = "diff" | "github";
@@ -1110,6 +1110,16 @@ export function App() {
       !needsTaskBranch &&
       !isCommitAndPushing
   );
+  const canPushTask = Boolean(
+    window.desktop &&
+      activeTask &&
+      taskCommit &&
+      gitStatus?.isGitRepo &&
+      gitStatus.changedFiles.length === 0 &&
+      activeTask.status !== "running" &&
+      !needsTaskBranch &&
+      !isCommitAndPushing
+  );
   const taskBranchReady =
     Boolean(pullRequestReadiness?.headBranch) &&
     !needsTaskBranch &&
@@ -1283,8 +1293,9 @@ export function App() {
   }
 
   async function startRun() {
-    if (isCommitAndPushPrompt(prompt)) {
-      await commitAndPushChanges("chat");
+    const command = detectAutomationCommand(prompt);
+    if (command) {
+      await runAutomationCommand(command);
       return;
     }
 
@@ -1342,6 +1353,137 @@ export function App() {
         {
           id: `evt_start_failed_${Date.now()}`,
           runId: "run_start_failed",
+          type: "task.failed",
+          ts: new Date().toISOString(),
+          message: error instanceof Error ? error.message : t("feed.startFailed")
+        }
+      ]);
+    }
+  }
+
+  async function runAutomationCommand(command: AutomationCommand) {
+    setCommitTaskError(undefined);
+    setPullRequestError(undefined);
+
+    switch (command) {
+      case "runTests":
+        await runTestsFromCommand();
+        return;
+      case "commit":
+        if (!activeTask) {
+          setCommitTaskError(t("automation.taskMissingForCommand"));
+          return;
+        }
+        if (!canCommitTask) {
+          setCommitTaskError(t("automation.commitCommandBlocked"));
+          return;
+        }
+        await commitReviewedChanges();
+        setPrompt("");
+        return;
+      case "push":
+        if (!activeTask) {
+          setCommitTaskError(t("automation.taskMissingForCommand"));
+          return;
+        }
+        if (!canPushTask) {
+          setCommitTaskError(t("automation.pushCommandBlocked"));
+          return;
+        }
+        await commitAndPushChanges("pushCommand");
+        return;
+      case "createPr":
+        if (!activeTask) {
+          setPullRequestError(t("automation.taskMissingForCommand"));
+          return;
+        }
+        if (!canCreatePr) {
+          setPullRequestError(t("automation.createPrCommandBlocked"));
+          return;
+        }
+        await createPullRequest();
+        setPrompt("");
+        return;
+      case "commitAndPush":
+        if (!activeTask) {
+          setCommitTaskError(t("automation.taskMissing"));
+          return;
+        }
+        if (!canCommitAndPush) {
+          setCommitTaskError(t("automation.commitPushCommandBlocked"));
+          return;
+        }
+        await commitAndPushChanges("chat");
+        return;
+    }
+  }
+
+  async function runTestsFromCommand() {
+    if (!activeTask) {
+      setLiveEvents((current) => [
+        ...current,
+        {
+          id: `evt_command_failed_${Date.now()}`,
+          runId: "run_command_failed",
+          type: "task.failed",
+          ts: new Date().toISOString(),
+          message: t("automation.taskMissingForCommand")
+        }
+      ]);
+      return;
+    }
+
+    if (isRunning) {
+      setLiveEvents((current) => [
+        ...current,
+        {
+          id: `evt_command_busy_${Date.now()}`,
+          runId: activeTask.activeRunId ?? "run_command_busy",
+          type: "task.failed",
+          ts: new Date().toISOString(),
+          message: t("automation.runTestsBusy")
+        }
+      ]);
+      return;
+    }
+
+    setIsRunning(true);
+    setPullRequestError(undefined);
+
+    if (!window.desktop) {
+      setLiveEvents((current) => [
+        ...current,
+        {
+          id: `evt_browser_${Date.now()}`,
+          runId: "run_browser",
+          type: "task.started",
+          ts: new Date().toISOString(),
+          message: t("feed.browserFallback")
+        }
+      ]);
+      setIsRunning(false);
+      return;
+    }
+
+    try {
+      const response = await window.desktop.startAgentRun({
+        repoPath: activeTask.repoPath || repoPathForAgent,
+        task: activeTask.title,
+        model: currentModelRoute,
+        taskId: activeTask.id,
+        runTests: true,
+        permissionMode: agentPermissionMode
+      });
+      setPrompt("");
+      await loadTasks();
+      await loadRuns(response.taskId);
+    } catch (error) {
+      setIsRunning(false);
+      setLiveEvents((current) => [
+        ...current,
+        {
+          id: `evt_command_tests_failed_${Date.now()}`,
+          runId: activeTask.activeRunId ?? "run_command_tests_failed",
           type: "task.failed",
           ts: new Date().toISOString(),
           message: error instanceof Error ? error.message : t("feed.startFailed")
@@ -1661,7 +1803,7 @@ export function App() {
     }
   }
 
-  async function commitAndPushChanges(source: "button" | "chat" = "button") {
+  async function commitAndPushChanges(source: "button" | "chat" | "pushCommand" = "button") {
     setCommitTaskError(undefined);
     setPullRequestError(undefined);
 
@@ -1688,7 +1830,10 @@ export function App() {
           runId: activeTask.activeRunId ?? `automation_${Date.now()}`,
           type: "task.completed",
           ts: new Date().toISOString(),
-          message: t("automation.commitPushCompleted", { branch: result.branchName }),
+          message:
+            source === "pushCommand"
+              ? t("automation.pushCompleted", { branch: result.branchName })
+              : t("automation.commitPushCompleted", { branch: result.branchName }),
           payload: {
             source,
             branchName: result.branchName,

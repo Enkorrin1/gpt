@@ -500,3 +500,50 @@ Current merge recommendation:
 3. After the safety/release slice lands, integrate Runtime A4/A3 event mapping in a separate
    branch with pytest/evals plus desktop persistence tests.
 4. Do a final real visual smoke before beta handoff, because U2/U3 did not produce a screenshot.
+
+## Wave 18: Structured Chat Commands
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Current stack:
+
+1. `codex/beta-safety-release`
+2. `codex/runtime-redaction-harness`
+3. `codex/runtime-status-events`
+4. `codex/runtime-path-policy`
+5. `codex/runtime-resume-contract`
+6. `codex/desktop-blocked-mapping`
+7. `codex/renderer-blocked-resume`
+8. `codex/blocked-run-continue`
+9. `codex/structured-chat-commands`
+
+Scope:
+
+- Add a typed renderer command router for explicit composer commands:
+  `run tests`, `commit`, `push`, `create PR`, and `commit and push`.
+- Replace mojibake Russian command matching with real UTF-8 strings such as
+  `запусти тесты`, `коммит`, `пуш`, `создай PR`, and `коммит и пуш`.
+- Route commands only through existing desktop actions and preload IPC.
+- Keep existing gates intact: commit draft/review gate, task branch/default-branch guard,
+  PR readiness/auth blockers, and active-run guard.
+- Do not add runtime schema changes or new packaging work in this slice.
+
+Agent assignments:
+
+- Runtime A18: validate that `run tests` uses existing `agent:start` with `runTests=true` and
+  that no Python runtime schema changes are required.
+- Desktop UX U18: verify command failures surface as recoverable blocked states instead of fake
+  successful actions.
+- Release R18: confirm no installer or packaging rebuild is required for this renderer/parser
+  slice.
+- QA Q18: require parser coverage for English/Russian commands and negative tests for normal task
+  prompts.
+
+Merge gates:
+
+- `npm run i18n:check`
+- `npm run typecheck`
+- `npm run test`
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`
+- `npm run agent:evals`
+- `npm audit --audit-level=moderate`

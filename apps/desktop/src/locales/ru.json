@@ -9,13 +9,20 @@
   },
   "automation": {
     "autopilotMode": "Autopilot",
+    "commitCommandBlocked": "Commit доступен после подтверждения задачи, проверки всех изменённых файлов и сохранения черновика commit.",
     "commitPush": "Commit & Push",
     "commitPushCompleted": "Commit создан и отправлен в {{branch}}.",
+    "commitPushCommandBlocked": "Commit & Push доступен только для выбранной задачи в Git-репозитории на рабочей ветке.",
     "commitPushFailed": "Не удалось сделать commit и push изменений.",
     "commitPushing": "Commit и push",
+    "createPrCommandBlocked": "Создание PR доступно после pushed commit, GitHub auth и без блокеров готовности.",
     "modeLabel": "Режим доступа агента",
+    "pushCommandBlocked": "Push доступен только после сохранённого commit этой задачи и без незакоммиченных изменений.",
+    "pushCompleted": "Отправлено в {{branch}}.",
     "reviewMode": "Review",
-    "taskMissing": "Выберите задачу перед commit и push."
+    "runTestsBusy": "Дождитесь завершения активного запуска агента перед запуском тестов.",
+    "taskMissing": "Выберите задачу перед commit и push.",
+    "taskMissingForCommand": "Выберите задачу перед выполнением этой команды."
   },
   "approval": {
     "applyAllEdits": "Применить все",
