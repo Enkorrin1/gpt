@@ -44,6 +44,7 @@ whole stack into one reviewed PR:
 18. `codex/pr-review-ci-triage` - optional docs-only review and CI triage runbook
 19. `codex/pr-opening-operator-queue` - optional docs-only authenticated PR opening queue
 20. `codex/pr1-beta-safety-launch-packet` - optional docs-only first PR launch packet
+21. `codex/pr2-runtime-redaction-launch-packet` - optional docs-only second PR launch packet
 
 Do not merge a later branch before its base branch unless the whole stack is
 reviewed and merged as one PR.
@@ -193,6 +194,14 @@ Wave 30 PR1 launch-packet status:
   exact base/head, scope snapshot, owner assignments, gate list, package/checksum
   decision, and board note.
 - The PR1 launch-packet branch is docs-only and can merge last or be folded into
+  the final docs-tail PR.
+
+Wave 31 PR2 launch-packet status:
+
+- Use `docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md` when opening PR 2 to
+  preserve the runtime redaction scope, base strategy, pytest/evals/ruff gates,
+  no-secret fixture review, and Runtime/QA signoffs.
+- The PR2 launch-packet branch is docs-only and can merge last or be folded into
   the final docs-tail PR.
 
 ## PR Packet

@@ -17,6 +17,8 @@ Use it with:
   opening order, stacked-review bases, and board update packet after auth.
 - `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for the first PR's exact launch
   scope, title/body, gates, and owner signoffs.
+- `docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md` for the second PR's runtime
+  redaction scope, gates, and owner signoffs.
 
 ## Current Blocker
 

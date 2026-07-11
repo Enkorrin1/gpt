@@ -1185,3 +1185,49 @@ Merge gates:
 Primary output:
 
 - `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md`
+
+## Wave 31: PR 2 Runtime Redaction Launch Packet
+
+Last sync: 2026-07-12 Europe/Minsk.
+
+Scope:
+
+- Add a second-PR launch packet for `codex/runtime-redaction-harness`.
+- Capture the observed PR 2 scope from
+  `origin/codex/beta-safety-release...origin/codex/runtime-redaction-harness`.
+- Define the one-at-a-time and stacked-review bases, exact PR title/body,
+  pre-open checklist, runtime gates, owner assignments, board update note, and
+  stop rules for PR 2.
+- Keep product code, runtime implementation, UI copy, localization dictionaries,
+  package metadata, installer artifacts, checksums, and GitHub auth storage
+  untouched in this docs-only stage.
+
+Current blocker:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh` is not authenticated.
+- PR 2 cannot be opened until collaborator-authenticated access exists and PR 1
+  is either merged or the team explicitly chooses stacked review.
+
+Agent assignments:
+
+- Runtime A31: own PR 2 scope, redaction API shape, pytest coverage, eval
+  evidence, ruff result, fake-secret fixtures, and no leakage of later runtime
+  status/resume changes into PR 2.
+- Desktop UX U31: no code ownership; confirm no renderer, preload, IPC, UI copy,
+  locale dictionary, or desktop layout files are in the PR 2 diff.
+- Release R31: no package ownership; confirm no package metadata, icon assets,
+  workflow/package config, generated installer artifacts, or checksum refresh
+  are included.
+- QA Q31: own no-secret/no-artifact audit, fake-token fixture review, runtime
+  gate evidence, PR 1 dependency state, and board row completeness before PR 3
+  starts.
+
+Merge gates:
+
+- `git diff --check`
+- `npm run i18n:check`
+
+Primary output:
+
+- `docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md`

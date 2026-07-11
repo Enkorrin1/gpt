@@ -45,6 +45,8 @@ for first PR smoke, one-at-a-time order, stacked-review bases, and board
 updates.
 Use `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for the first PR's exact launch
 packet and owner signoffs.
+Use `docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md` for the second PR's runtime
+redaction launch packet and owner signoffs.
 
 ## Sequential PR Queue
 
@@ -78,6 +80,8 @@ Wave 29 adds `codex/pr-opening-operator-queue` as another docs-only tail branch
 for the exact authenticated PR-opening queue.
 Wave 30 adds `codex/pr1-beta-safety-launch-packet` as another docs-only tail
 branch for the first PR launch packet.
+Wave 31 adds `codex/pr2-runtime-redaction-launch-packet` as another docs-only
+tail branch for the second PR launch packet.
 
 ## Manual PR URLs
 
@@ -107,6 +111,7 @@ Optional docs tail:
 - `https://github.com/Enkorrin1/gpt/compare/main...codex/pr-review-ci-triage?quick_pull=1`
 - `https://github.com/Enkorrin1/gpt/compare/main...codex/pr-opening-operator-queue?quick_pull=1`
 - `https://github.com/Enkorrin1/gpt/compare/main...codex/pr1-beta-safety-launch-packet?quick_pull=1`
+- `https://github.com/Enkorrin1/gpt/compare/main...codex/pr2-runtime-redaction-launch-packet?quick_pull=1`
 
 After each merge, refresh the next comparison URL so GitHub compares against the
 updated `main`.
@@ -137,6 +142,7 @@ Optional docs tail:
 - `https://github.com/Enkorrin1/gpt/compare/codex/github-auth-pr-runbook...codex/pr-review-ci-triage?quick_pull=1`
 - `https://github.com/Enkorrin1/gpt/compare/codex/pr-review-ci-triage...codex/pr-opening-operator-queue?quick_pull=1`
 - `https://github.com/Enkorrin1/gpt/compare/codex/pr-opening-operator-queue...codex/pr1-beta-safety-launch-packet?quick_pull=1`
+- `https://github.com/Enkorrin1/gpt/compare/codex/pr1-beta-safety-launch-packet...codex/pr2-runtime-redaction-launch-packet?quick_pull=1`
 
 ## `gh` Commands After Auth
 

@@ -16,6 +16,8 @@ Use it with:
   packet used immediately after auth.
 - `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for PR 1 scope, gates, owners, and
   stop rules.
+- `docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md` for PR 2 runtime redaction
+  scope, gates, owners, and stop rules.
 
 ## Current Blocker
 

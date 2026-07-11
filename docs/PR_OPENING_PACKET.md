@@ -16,6 +16,8 @@ For the last-mile operator queue after auth, use
 `docs/PR_OPENING_OPERATOR_QUEUE.md`.
 For the first sequential PR launch packet, use
 `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md`.
+For the second sequential PR launch packet, use
+`docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md`.
 
 ## Current Status
 
@@ -27,6 +29,7 @@ For the first sequential PR launch packet, use
 - Latest HQ triage-runbook branch: `codex/pr-review-ci-triage`
 - Latest HQ operator-queue branch: `codex/pr-opening-operator-queue`
 - Latest HQ PR1 launch branch: `codex/pr1-beta-safety-launch-packet`
+- Latest HQ PR2 launch branch: `codex/pr2-runtime-redaction-launch-packet`
 - Use `codex/sequential-pr-plan` for an aggregate review PR that includes the
   Wave 24 split plan, or `codex/native-chip-keyboard-smoke` for the code/smoke
   stack without the extra planning document.
@@ -43,6 +46,9 @@ For the first sequential PR launch packet, use
 - Use `codex/pr1-beta-safety-launch-packet` only as the final docs-tail PR or
   fold it into the final planning/packet/execution-board/auth-runbook/triage
   operator PR.
+- Use `codex/pr2-runtime-redaction-launch-packet` only as the final docs-tail
+  PR or fold it into the final planning/packet/execution-board/auth-runbook/
+  triage/operator/PR1-launch PR.
 - Code/smoke head: `2434a25 Add localized command chip keyboard smoke`
 - Current PR head also includes this PR-opening handoff packet. Run
   `git log -1 --oneline` before opening the PR if an exact latest SHA is needed.

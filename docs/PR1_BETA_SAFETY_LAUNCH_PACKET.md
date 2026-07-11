@@ -8,6 +8,8 @@ This packet is the launch checklist for the first sequential PR:
 Use it with:
 
 - `docs/PR_OPENING_OPERATOR_QUEUE.md` for the queue and first PR smoke.
+- `docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md` for the next runtime PR once
+  PR 1 is merged or stacked review is selected.
 - `docs/SEQUENTIAL_PR_PACKETS.md` for the canonical PR 1 title and body.
 - `docs/PR_MERGE_EXECUTION_BOARD.md` for the row update after the PR URL exists.
 - `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md` for failed checks or review comments.

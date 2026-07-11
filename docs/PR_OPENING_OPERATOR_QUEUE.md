@@ -11,6 +11,8 @@ Use it with:
 - `docs/SEQUENTIAL_PR_PACKETS.md` for exact PR titles and bodies.
 - `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for the first PR's exact launch
   packet, scope snapshot, owner assignments, and board note.
+- `docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md` for the second PR's runtime
+  redaction launch packet, gates, and owner signoffs.
 - `docs/PR_MERGE_EXECUTION_BOARD.md` for live status after each PR URL exists.
 - `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md` for failed checks, review comments,
   retargeting, and merge blockers after PRs open.
@@ -115,6 +117,8 @@ Do not open PR 2 until PR 1 is confirmed open and the board has a PR URL.
 | 17 | `codex/github-auth-pr-runbook` | updated `main` after 16 | HQ + Release + QA | PR 16 merged, or fold into final docs tail |
 | 18 | `codex/pr-review-ci-triage` | updated `main` after 17 | HQ + Release + QA | PR 17 merged, or fold into final docs tail |
 | 19 | `codex/pr-opening-operator-queue` | updated `main` after 18 | HQ + Release + QA | PR 18 merged, or fold into final docs tail |
+| 20 | `codex/pr1-beta-safety-launch-packet` | updated `main` after 19 | HQ + Release + QA | PR 19 merged, or fold into final docs tail |
+| 21 | `codex/pr2-runtime-redaction-launch-packet` | updated `main` after 20 | HQ + Runtime + QA | PR 20 merged, or fold into final docs tail |
 
 ## Stacked-Review Bases
 
@@ -141,6 +145,8 @@ Use this only when reviewers want all PRs visible before the first merge.
 | 17 | `codex/github-auth-pr-runbook` | `codex/pr-merge-execution-board` |
 | 18 | `codex/pr-review-ci-triage` | `codex/github-auth-pr-runbook` |
 | 19 | `codex/pr-opening-operator-queue` | `codex/pr-review-ci-triage` |
+| 20 | `codex/pr1-beta-safety-launch-packet` | `codex/pr-opening-operator-queue` |
+| 21 | `codex/pr2-runtime-redaction-launch-packet` | `codex/pr1-beta-safety-launch-packet` |
 
 After lower PRs merge, retarget the remaining stack to the updated base before
 merge. Do not force-push, rebase, delete branches, or rewrite history without an

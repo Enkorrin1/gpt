@@ -11,6 +11,8 @@ Use `docs/PR_OPENING_OPERATOR_QUEUE.md` for the authenticated first PR smoke,
 one-at-a-time order, stacked-review bases, and board update packet.
 Use `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for the first PR's exact launch
 packet and owner signoffs.
+Use `docs/PR2_RUNTIME_REDACTION_LAUNCH_PACKET.md` for the second PR's runtime
+redaction launch packet and owner signoffs.
 
 ## Current Blocker
 
