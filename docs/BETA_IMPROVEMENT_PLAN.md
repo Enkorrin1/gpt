@@ -817,6 +817,9 @@ Status:
 
 - Public GitHub repository view shows `Pull requests 0`.
 - Local `gh pr list` remains blocked until `gh auth login` or `GH_TOKEN`.
+- Code/smoke head before the PR handoff packet is `2434a25`.
+- Current PR head also includes the docs-only PR-opening handoff packet; use
+  `git log -1 --oneline` for the latest exact SHA before opening the PR.
 - GitHub connector can read the repo but reports no collaborator/write
   permissions.
 - Draft PR creation via connector was attempted and GitHub returned

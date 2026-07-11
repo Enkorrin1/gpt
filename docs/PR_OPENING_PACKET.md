@@ -8,7 +8,9 @@ beta-hardening stack.
 ## Current Status
 
 - Local branch: `codex/native-chip-keyboard-smoke`
-- Local head: `2434a25 Add localized command chip keyboard smoke`
+- Code/smoke head: `2434a25 Add localized command chip keyboard smoke`
+- Current PR head also includes this PR-opening handoff packet. Run
+  `git log -1 --oneline` before opening the PR if an exact latest SHA is needed.
 - Base branch: `main`
 - Public GitHub repository view shows `Pull requests 0`.
 - Local `gh pr list` is blocked until `gh auth login` or `GH_TOKEN` is
@@ -52,7 +54,8 @@ Prepare beta autopilot safety, resume, and command workflows
 
 ## Verification
 
-Pre-PR gates on `codex/native-chip-keyboard-smoke` (`2434a25`):
+Pre-PR gates on code/smoke head `2434a25`, followed by docs-only
+`git diff --check` and `npm run i18n:check` for this handoff packet:
 
 - `git status --short --branch` clean against `origin/codex/native-chip-keyboard-smoke`
 - `git diff --check`
