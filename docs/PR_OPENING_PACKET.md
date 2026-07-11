@@ -5,9 +5,16 @@ Last sync: 2026-07-11 Europe/Minsk.
 This packet is the ready-to-use pull request handoff for the accepted
 beta-hardening stack.
 
+For the safer pre-merge split recommended by Release, use
+`docs/STACKED_PR_PLAN.md`.
+
 ## Current Status
 
-- Local branch: `codex/native-chip-keyboard-smoke`
+- Code stack branch: `codex/native-chip-keyboard-smoke`
+- Latest HQ planning branch: `codex/sequential-pr-plan`
+- Use `codex/sequential-pr-plan` for an aggregate review PR that includes the
+  Wave 24 split plan, or `codex/native-chip-keyboard-smoke` for the code/smoke
+  stack without the extra planning document.
 - Code/smoke head: `2434a25 Add localized command chip keyboard smoke`
 - Current PR head also includes this PR-opening handoff packet. Run
   `git log -1 --oneline` before opening the PR if an exact latest SHA is needed.
@@ -23,6 +30,12 @@ beta-hardening stack.
 ## Open PR URL
 
 Use this URL from a signed-in GitHub account with collaborator permissions:
+
+```text
+https://github.com/Enkorrin1/gpt/compare/main...codex/sequential-pr-plan?quick_pull=1
+```
+
+Code/smoke stack URL without Wave 24 planning docs:
 
 ```text
 https://github.com/Enkorrin1/gpt/compare/main...codex/native-chip-keyboard-smoke?quick_pull=1
@@ -51,6 +64,7 @@ Prepare beta autopilot safety, resume, and command workflows
 - adds structured chat commands plus discoverable composer chips for tests, commit, push, PR, and commit & push
 - refines command chip accessibility/state semantics and adds focused renderer helper coverage
 - closes native-language command chip keyboard smoke across `ru`, `en`, `es`, and `pt-BR`
+- documents the sequential PR split plan recommended before merge
 
 ## Verification
 
@@ -91,6 +105,7 @@ Pre-PR gates on code/smoke head `2434a25`, followed by docs-only
 11. `codex/command-chip-state-model` - `353eb93`
 12. `codex/stack-merge-readiness` - `d7e4c21`
 13. `codex/native-chip-keyboard-smoke` - `2434a25`
+14. `codex/sequential-pr-plan` - latest HQ split-plan branch
 
 ## Rollback
 

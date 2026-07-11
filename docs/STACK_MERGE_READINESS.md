@@ -37,6 +37,7 @@ whole stack into one reviewed PR:
 11. `codex/command-chip-state-model` - `353eb93`
 12. `codex/stack-merge-readiness` - docs-only packet branch
 13. `codex/native-chip-keyboard-smoke` - native-language keyboard smoke branch
+14. `codex/sequential-pr-plan` - sequential PR split plan branch
 
 Do not merge a later branch before its base branch unless the whole stack is
 reviewed and merged as one PR.
@@ -134,6 +135,12 @@ Wave 23 PR-opening status:
   connector has read-only repo permissions.
 - Use `docs/PR_OPENING_PACKET.md` to open the draft PR manually or after local
   `gh auth login` is configured with a collaborator account.
+
+Wave 24 sequential PR status:
+
+- Release recommends the aggregate PR as review-only.
+- Use `docs/STACKED_PR_PLAN.md` to open and merge smaller sequential PRs before
+  merging into `main`.
 
 ## PR Packet
 

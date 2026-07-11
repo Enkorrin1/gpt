@@ -855,3 +855,59 @@ Pre-PR gates run on `codex/native-chip-keyboard-smoke`:
 Primary output:
 
 - `docs/PR_OPENING_PACKET.md`
+
+## Wave 24: Sequential PR Split Plan
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Scope:
+
+- Convert Release R23's recommendation into an executable sequential PR plan.
+- Treat aggregate PR as review-only and sequential PRs as the safer pre-merge
+  path.
+- Define exact head branches, intended base timing, owner review responsibilities,
+  manual PR URLs, post-auth `gh` command shape, gates, and rollback boundaries.
+- Keep code, runtime contracts, UI copy, localization dictionaries, package
+  metadata, installer artifacts, and GitHub auth storage untouched.
+
+Current blocker:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh` is not authenticated.
+- GitHub connector has read-only repo permissions and cannot create PRs.
+
+Agent assignments:
+
+- Runtime A24: validate runtime PR order and gates for redaction, status events,
+  path policy, and resumable continuation metadata.
+- Desktop UX U24: validate UI PR grouping and smoke evidence requirements for
+  blocked/resume, Continue, structured commands, chips, chip state model, and
+  localized keyboard smoke.
+- Release R24: validate sequential strategy, package rebuild criteria, and
+  whether final docs PRs merge last.
+- QA Q24: validate gate policy, renderer isolation grep, i18n expectations,
+  unrelated-artifact exclusion, and rollback coverage.
+
+Wave 24 acceptance notes:
+
+- Runtime accepted the runtime order: redaction harness, retry/status events,
+  path policy, then resumable continuation contract.
+- Desktop UX accepted the UI order from blocked/resume through localized keyboard
+  smoke.
+- Release requires final docs branches to merge last and recommends stacked PRs
+  with each base set to the previous branch if opening the full stack before
+  merge.
+- QA requires the permission blocker, full gate set, strict renderer isolation
+  grep, i18n 261/4 expectation, unrelated-artifact exclusion, browser-fallback
+  smoke caveat, and rollback policy to remain explicit.
+- Runtime PRs additionally require `python -m ruff check agent scripts/run_agent_evals.py`
+  when the runtime/dev tooling is available.
+
+Merge gates:
+
+- `git diff --check`
+- `npm run i18n:check`
+
+Primary output:
+
+- `docs/STACKED_PR_PLAN.md`
