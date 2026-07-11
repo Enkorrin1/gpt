@@ -16,6 +16,8 @@ intended for the first GitHub PR or stacked merge after the Wave 20 acceptance.
   configured.
 - Do not stage unrelated local directories such as `.gradle-logiclike/`,
   `LogicLike_mobile_build/`, or `tmp-logiclike/`.
+- Do not stage caches, temporary folders, build outputs, env files, tokens, or
+  installer artifacts unless the release owner explicitly includes them.
 
 ## Merge Order
 
@@ -43,10 +45,13 @@ reviewed and merged as one PR.
 - Runtime: accepted the Wave 20 tail as no-runtime, no-schema, and no-IPC work.
   Runtime gates remain pytest plus agent evals for the earlier runtime slices:
   redaction, status events, path policy, and resumable continuation metadata.
-- Desktop UX: accepted the command chips and state model. Required evidence is
-  the built-renderer smoke: chips remain inside the composer, blocked chips are
-  muted but clickable, `aria-disabled` is absent for guarded clickable actions,
-  and `data-command-state` marks ready versus blocked actions.
+- Desktop UX: accepted blocked/resumable run display, guarded Continue,
+  structured composer commands, command chips, and the chip state model.
+  Required evidence is the built-renderer smoke: blocked/resumable state appears
+  in feed/inspector, Continue is guarded, typed commands and chips route through
+  existing gates, chips remain inside the composer, blocked chips are muted but
+  clickable, `aria-disabled` is absent for guarded clickable actions, and
+  `data-command-state` marks ready versus blocked actions.
 - Release: accepted that the Wave 19 and Wave 20 renderer/test tail does not
   require a package rebuild or checksum refresh. Installer/package gates remain
   required only for release-facing changes or final beta handoff.
@@ -59,6 +64,7 @@ reviewed and merged as one PR.
 Run the full gate set on the final branch that will be proposed for merge:
 
 ```bash
+git status --short
 npm run i18n:check
 npm run typecheck
 npm run test

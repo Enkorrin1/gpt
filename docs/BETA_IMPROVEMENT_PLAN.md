@@ -696,10 +696,10 @@ Merge gates:
 
 - `git diff --check` for this docs-only slice.
 - Full gate set on the final PR/merge branch:
-  `npm run i18n:check`, `npm run typecheck`, `npm run test`,
-  `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`,
-  `npm run agent:evals`, `npm audit --audit-level=moderate`,
-  `git diff --check`, and renderer isolation grep.
+  `git status --short`, `npm run i18n:check`, `npm run typecheck`,
+  `npm run test`, `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`,
+  `npm run agent:evals`, `npm audit --audit-level=moderate`, `git diff --check`,
+  and renderer isolation grep.
 - `npm run package` only for release-facing package/installer/icon changes or
   the final beta installer handoff.
 
