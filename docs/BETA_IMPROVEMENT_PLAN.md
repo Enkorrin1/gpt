@@ -647,3 +647,62 @@ Merge gates:
 - `npm audit --audit-level=moderate`
 - `git diff --check`
 - Renderer isolation grep for direct Node/Electron APIs in `apps/desktop/src`
+
+## Wave 21: Stack Merge Readiness
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Current stack:
+
+1. `codex/beta-safety-release`
+2. `codex/runtime-redaction-harness`
+3. `codex/runtime-status-events`
+4. `codex/runtime-path-policy`
+5. `codex/runtime-resume-contract`
+6. `codex/desktop-blocked-mapping`
+7. `codex/renderer-blocked-resume`
+8. `codex/blocked-run-continue`
+9. `codex/structured-chat-commands`
+10. `codex/command-affordance-chips`
+11. `codex/command-chip-state-model`
+12. `codex/stack-merge-readiness`
+
+Scope:
+
+- Create a docs-only stack merge packet for the accepted beta-hardening branch
+  stack.
+- Freeze the intended merge order, PR summary, verification list, rollback
+  routes, public-beta blockers, and owner responsibilities.
+- Keep code, UI copy, localization dictionaries, runtime contracts, package
+  metadata, and installer artifacts untouched in this slice.
+- Treat `gh pr list` as blocked until GitHub CLI auth is configured; public
+  GitHub repository view remains the fallback signal for open PR visibility.
+
+Agent assignments:
+
+- Runtime A21: validate that the PR packet names the runtime contract gates
+  correctly: redaction harness, retry/status events, path policy, resumable
+  continuation metadata, pytest, and agent evals.
+- Desktop UX U21: confirm the UI acceptance language covers blocked/resumable
+  runs, guarded continuation, structured commands, composer chips, and the
+  Wave 20 chip state semantics.
+- Release R21: own PR-opening readiness, package rebuild criteria, release
+  blocker wording, and whether the stack should be merged as one reviewed PR or
+  sequential branch merges.
+- QA Q21: confirm the final merge gate list, renderer isolation grep, i18n
+  expectation, and no-P0/P1 blocker status before the stack enters PR review.
+
+Merge gates:
+
+- `git diff --check` for this docs-only slice.
+- Full gate set on the final PR/merge branch:
+  `npm run i18n:check`, `npm run typecheck`, `npm run test`,
+  `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`,
+  `npm run agent:evals`, `npm audit --audit-level=moderate`,
+  `git diff --check`, and renderer isolation grep.
+- `npm run package` only for release-facing package/installer/icon changes or
+  the final beta installer handoff.
+
+Primary output:
+
+- `docs/STACK_MERGE_READINESS.md`
