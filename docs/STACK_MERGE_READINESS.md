@@ -43,6 +43,7 @@ whole stack into one reviewed PR:
 17. `codex/github-auth-pr-runbook` - optional docs-only auth and PR opening runbook
 18. `codex/pr-review-ci-triage` - optional docs-only review and CI triage runbook
 19. `codex/pr-opening-operator-queue` - optional docs-only authenticated PR opening queue
+20. `codex/pr1-beta-safety-launch-packet` - optional docs-only first PR launch packet
 
 Do not merge a later branch before its base branch unless the whole stack is
 reviewed and merged as one PR.
@@ -184,6 +185,14 @@ Wave 29 operator-queue status:
   run the first PR smoke, choose one-at-a-time versus stacked-review bases, and
   return PR URLs plus gate status to the execution board.
 - The operator-queue branch is docs-only and can merge last or be folded into
+  the final docs-tail PR.
+
+Wave 30 PR1 launch-packet status:
+
+- Use `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` when opening PR 1 to preserve the
+  exact base/head, scope snapshot, owner assignments, gate list, package/checksum
+  decision, and board note.
+- The PR1 launch-packet branch is docs-only and can merge last or be folded into
   the final docs-tail PR.
 
 ## PR Packet

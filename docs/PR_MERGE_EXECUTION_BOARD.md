@@ -14,12 +14,14 @@ Use this file together with:
   retargeting, and merge blockers after PR opening.
 - `docs/PR_OPENING_OPERATOR_QUEUE.md` for the exact first PR smoke,
   sequential order, stacked-review bases, and row update packet.
+- `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for PR 1 launch scope, gates,
+  owner assignments, and board note.
 - `docs/STACK_MERGE_READINESS.md` for final gate and rollback context.
 
 ## Current State
 
 - Original board branch: `codex/pr-merge-execution-board`.
-- Latest docs-tail branch: `codex/pr-opening-operator-queue`.
+- Latest docs-tail branch: `codex/pr1-beta-safety-launch-packet`.
 - Previous docs-tail branch: `codex/sequential-pr-packets` at `c463d00`.
 - Verify listed `origin/codex/*` branches with `git branch -r --list
   "origin/codex/*"` before opening PRs.
@@ -73,6 +75,7 @@ evidence, and owner signoffs recorded.
 | 17 | `codex/github-auth-pr-runbook` | `main` after 16 | `codex/pr-merge-execution-board` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into final docs tail |
 | 18 | `codex/pr-review-ci-triage` | `main` after 17 | `codex/github-auth-pr-runbook` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into final docs tail |
 | 19 | `codex/pr-opening-operator-queue` | `main` after 18 | `codex/pr-review-ci-triage` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into final docs tail |
+| 20 | `codex/pr1-beta-safety-launch-packet` | `main` after 19 | `codex/pr-opening-operator-queue` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into final docs tail |
 
 ## Opening Checklist
 

@@ -1141,3 +1141,47 @@ Merge gates:
 Primary output:
 
 - `docs/PR_OPENING_OPERATOR_QUEUE.md`
+
+## Wave 30: PR 1 Beta Safety Launch Packet
+
+Last sync: 2026-07-12 Europe/Minsk.
+
+Scope:
+
+- Add a first-PR launch packet for `codex/beta-safety-release` into `main`.
+- Capture the observed PR 1 scope from `origin/main...origin/codex/beta-safety-release`.
+- Define the exact PR title/body, pre-open checklist, required gates, owner
+  assignments, board update note, and stop rules for PR 1.
+- Keep product code, runtime contracts, UI copy, localization dictionaries,
+  package metadata, installer artifacts, checksums, and GitHub auth storage
+  untouched in this docs-only stage.
+
+Current blocker:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh` is not authenticated.
+- PR 1 cannot be opened until collaborator-authenticated access exists.
+
+Agent assignments:
+
+- Runtime A30: sanity-check PR 1 for shared event compatibility only. Block if
+  later runtime loop, provider adapter, Python runtime policy, or continuation
+  metadata changes are folded into PR 1.
+- Desktop UX U30: validate default-branch guard, Russian command text,
+  mock/demo isolation, localized UI copy, renderer isolation, strict grep, and
+  no fake success states.
+- Release R30: own PR 1 opening, package metadata, icon assets, CI/release docs,
+  package/checksum decision, public beta blocker wording, and keeping the PR
+  draft until gate evidence is attached.
+- QA Q30: own full gate evidence, i18n 261/4, no-secret/no-artifact policy,
+  default-branch guard tests, Russian command tests, task-store blocked tests,
+  and board row completeness before PR 2 starts.
+
+Merge gates:
+
+- `git diff --check`
+- `npm run i18n:check`
+
+Primary output:
+
+- `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md`

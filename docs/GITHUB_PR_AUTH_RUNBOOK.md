@@ -15,6 +15,8 @@ Use it with:
   failing checks after PR opening.
 - `docs/PR_OPENING_OPERATOR_QUEUE.md` for the exact first PR smoke, sequential
   opening order, stacked-review bases, and board update packet after auth.
+- `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for the first PR's exact launch
+  scope, title/body, gates, and owner signoffs.
 
 ## Current Blocker
 

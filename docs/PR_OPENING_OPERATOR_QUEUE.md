@@ -9,6 +9,8 @@ Use it with:
 
 - `docs/GITHUB_PR_AUTH_RUNBOOK.md` for auth and no-secret handling.
 - `docs/SEQUENTIAL_PR_PACKETS.md` for exact PR titles and bodies.
+- `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for the first PR's exact launch
+  packet, scope snapshot, owner assignments, and board note.
 - `docs/PR_MERGE_EXECUTION_BOARD.md` for live status after each PR URL exists.
 - `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md` for failed checks, review comments,
   retargeting, and merge blockers after PRs open.
@@ -20,7 +22,7 @@ Use it with:
 - Local `gh pr list` is blocked until `gh auth login` or `GH_TOKEN`.
 - GitHub connector is read-only for this repository and cannot create PRs.
 - Public branch view shows the latest docs-tail branches, including
-  `codex/pr-review-ci-triage`, as active branches.
+  `codex/pr-opening-operator-queue`, as active branches.
 
 Until auth changes, the queue status remains `Blocked: auth`.
 
@@ -68,6 +70,7 @@ Open only PR 1 first:
 - Base: `main`
 - Head: `codex/beta-safety-release`
 - Title/body: copy PR 1 from `docs/SEQUENTIAL_PR_PACKETS.md`
+- Launch packet: use `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md`
 - Initial state: draft
 - Board row: update `docs/PR_MERGE_EXECUTION_BOARD.md` immediately after the PR
   URL exists

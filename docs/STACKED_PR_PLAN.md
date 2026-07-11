@@ -43,6 +43,8 @@ comments, failing checks, retargeting, and merge blockers.
 Use `docs/PR_OPENING_OPERATOR_QUEUE.md` as the authenticated operator checklist
 for first PR smoke, one-at-a-time order, stacked-review bases, and board
 updates.
+Use `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for the first PR's exact launch
+packet and owner signoffs.
 
 ## Sequential PR Queue
 
@@ -74,6 +76,8 @@ Wave 28 adds `codex/pr-review-ci-triage` as another docs-only tail branch for
 review and CI triage after PR opening.
 Wave 29 adds `codex/pr-opening-operator-queue` as another docs-only tail branch
 for the exact authenticated PR-opening queue.
+Wave 30 adds `codex/pr1-beta-safety-launch-packet` as another docs-only tail
+branch for the first PR launch packet.
 
 ## Manual PR URLs
 
@@ -102,6 +106,7 @@ Optional docs tail:
 - `https://github.com/Enkorrin1/gpt/compare/main...codex/github-auth-pr-runbook?quick_pull=1`
 - `https://github.com/Enkorrin1/gpt/compare/main...codex/pr-review-ci-triage?quick_pull=1`
 - `https://github.com/Enkorrin1/gpt/compare/main...codex/pr-opening-operator-queue?quick_pull=1`
+- `https://github.com/Enkorrin1/gpt/compare/main...codex/pr1-beta-safety-launch-packet?quick_pull=1`
 
 After each merge, refresh the next comparison URL so GitHub compares against the
 updated `main`.
@@ -131,6 +136,7 @@ Optional docs tail:
 - `https://github.com/Enkorrin1/gpt/compare/codex/pr-merge-execution-board...codex/github-auth-pr-runbook?quick_pull=1`
 - `https://github.com/Enkorrin1/gpt/compare/codex/github-auth-pr-runbook...codex/pr-review-ci-triage?quick_pull=1`
 - `https://github.com/Enkorrin1/gpt/compare/codex/pr-review-ci-triage...codex/pr-opening-operator-queue?quick_pull=1`
+- `https://github.com/Enkorrin1/gpt/compare/codex/pr-opening-operator-queue...codex/pr1-beta-safety-launch-packet?quick_pull=1`
 
 ## `gh` Commands After Auth
 

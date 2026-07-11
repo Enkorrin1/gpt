@@ -14,6 +14,8 @@ Use it with:
 - `docs/STACKED_PR_PLAN.md` for branch order and base/head strategy.
 - `docs/PR_OPENING_OPERATOR_QUEUE.md` for the exact order and board update
   packet used immediately after auth.
+- `docs/PR1_BETA_SAFETY_LAUNCH_PACKET.md` for PR 1 scope, gates, owners, and
+  stop rules.
 
 ## Current Blocker
 
