@@ -597,3 +597,53 @@ Merge gates:
 - `npm audit --audit-level=moderate`
 - `git diff --check`
 - Renderer isolation grep for direct Node/Electron APIs in `apps/desktop/src`
+
+## Wave 20: Command Chip State Model
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Current stack:
+
+1. `codex/beta-safety-release`
+2. `codex/runtime-redaction-harness`
+3. `codex/runtime-status-events`
+4. `codex/runtime-path-policy`
+5. `codex/runtime-resume-contract`
+6. `codex/desktop-blocked-mapping`
+7. `codex/renderer-blocked-resume`
+8. `codex/blocked-run-continue`
+9. `codex/structured-chat-commands`
+10. `codex/command-affordance-chips`
+11. `codex/command-chip-state-model`
+
+Scope:
+
+- Close the Wave 19 accessibility caveat for clickable blocked composer chips.
+- Keep blocked chips visually muted and clickable so the guarded dispatcher can surface blocker
+  messages, but do not mark them with `aria-disabled=true`.
+- Move chip gate, label, and title state into a small renderer helper with focused Vitest
+  coverage.
+- Preserve existing command execution boundaries: chips still call `runAutomationCommand`, and
+  `runAutomationCommand` still owns the action-level guards.
+- Add no UI copy, runtime schema, IPC, packaging, installer, or GitHub auth changes.
+
+Agent assignments:
+
+- Runtime A20: confirm this is still no-runtime/no-schema/no-IPC work and that tests do not add
+  runtime coupling.
+- Desktop UX U20: verify the updated accessibility semantics, keyboard reachability, and dense
+  composer visual state.
+- Release R20: confirm no package rebuild, installer checksum refresh, or release workflow change
+  is needed.
+- QA Q20: require helper unit coverage, full gate pass, and renderer isolation grep before merge.
+
+Merge gates:
+
+- `npm run i18n:check`
+- `npm run typecheck`
+- `npm run test`
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`
+- `npm run agent:evals`
+- `npm audit --audit-level=moderate`
+- `git diff --check`
+- Renderer isolation grep for direct Node/Electron APIs in `apps/desktop/src`

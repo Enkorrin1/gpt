@@ -63,17 +63,18 @@ import type {
 } from "@ai-dev/shared";
 import { detectAutomationCommand, type AutomationCommand } from "./automationCommands";
 import { buildResumePrompt, getResumableRunState } from "./agentResume";
+import { buildComposerCommandDescriptors } from "./composerCommands";
 
 type RightTab = "diff" | "github";
 type DiffViewMode = "unified" | "split";
 
-interface ComposerCommandChip {
-  command: AutomationCommand;
-  enabled: boolean;
-  Icon: typeof TerminalSquare;
-  label: string;
-  title: string;
-}
+const composerCommandIcons: Record<AutomationCommand, typeof TerminalSquare> = {
+  runTests: TerminalSquare,
+  commit: CheckCircle2,
+  push: UploadCloud,
+  createPr: GitPullRequest,
+  commitAndPush: Zap
+};
 
 interface TimelineItem {
   id: string;
@@ -1129,63 +1130,19 @@ export function App() {
       !needsTaskBranch &&
       !isCommitAndPushing
   );
-  const composerCommandChips: ComposerCommandChip[] = [
-    {
-      command: "runTests",
-      enabled: Boolean(activeTask && !isRunning),
-      Icon: TerminalSquare,
-      label: t("commandChips.runTests"),
-      title: !activeTask
-        ? t("automation.taskMissingForCommand")
-        : isRunning
-          ? t("automation.runTestsBusy")
-          : t("commandChips.runTestsHint")
-    },
-    {
-      command: "commit",
-      enabled: canCommitTask,
-      Icon: CheckCircle2,
-      label: t("commandChips.commit"),
-      title: !activeTask
-        ? t("automation.taskMissingForCommand")
-        : canCommitTask
-          ? t("commandChips.commitHint")
-          : t("automation.commitCommandBlocked")
-    },
-    {
-      command: "push",
-      enabled: canPushTask,
-      Icon: UploadCloud,
-      label: t("commandChips.push"),
-      title: !activeTask
-        ? t("automation.taskMissingForCommand")
-        : canPushTask
-          ? t("commandChips.pushHint")
-          : t("automation.pushCommandBlocked")
-    },
-    {
-      command: "createPr",
-      enabled: canCreatePr,
-      Icon: GitPullRequest,
-      label: t("commandChips.createPr"),
-      title: !activeTask
-        ? t("automation.taskMissingForCommand")
-        : canCreatePr
-          ? t("commandChips.createPrHint")
-          : t("automation.createPrCommandBlocked")
-    },
-    {
-      command: "commitAndPush",
-      enabled: canCommitAndPush,
-      Icon: Zap,
-      label: t("commandChips.commitAndPush"),
-      title: !activeTask
-        ? t("automation.taskMissing")
-        : canCommitAndPush
-          ? t("commandChips.commitAndPushHint")
-          : t("automation.commitPushCommandBlocked")
-    }
-  ];
+  const composerCommandChips = buildComposerCommandDescriptors({
+    hasActiveTask: Boolean(activeTask),
+    isRunning,
+    canCommitTask,
+    canPushTask,
+    canCreatePr,
+    canCommitAndPush
+  }).map((descriptor) => ({
+    ...descriptor,
+    Icon: composerCommandIcons[descriptor.command],
+    label: t(descriptor.labelKey),
+    title: t(descriptor.titleKey)
+  }));
   const taskBranchReady =
     Boolean(pullRequestReadiness?.headBranch) &&
     !needsTaskBranch &&
@@ -2403,12 +2360,12 @@ export function App() {
 
           <div className="agent-composer">
             <div className="composer-command-strip" role="group" aria-label={t("commandChips.groupLabel")}>
-              {composerCommandChips.map(({ command, enabled, Icon, label, title }) => (
+              {composerCommandChips.map(({ command, state, Icon, label, title }) => (
                 <button
                   key={command}
-                  className={`command-chip ${enabled ? "" : "is-disabled"}`}
+                  className="command-chip"
                   type="button"
-                  aria-disabled={!enabled}
+                  data-command-state={state}
                   aria-label={title}
                   title={title}
                   onClick={() => void runAutomationCommand(command)}

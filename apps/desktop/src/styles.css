@@ -1150,7 +1150,7 @@ button {
   background: #162131;
 }
 
-.command-chip.is-disabled {
+.command-chip[data-command-state="blocked"] {
   color: #778394;
   background: rgba(17, 24, 33, 0.58);
   border-color: rgba(48, 57, 73, 0.7);
