@@ -1050,3 +1050,51 @@ Merge gates:
 Primary output:
 
 - `docs/GITHUB_PR_AUTH_RUNBOOK.md`
+
+## Wave 28: PR Review And CI Triage Runbook
+
+Last sync: 2026-07-12 Europe/Minsk.
+
+Scope:
+
+- Add a review and CI triage runbook for sequential PRs after they are opened.
+- Define how to classify auth failures, wrong bases, merge conflicts, failing
+  checks, and review comments.
+- Route failures to Runtime, Desktop UX, Release, or QA/i18n/Security owners.
+- Preserve narrow fix policy: no broad refactors, no cross-lane changes, no
+  generated installer updates outside release-owned PRs, and no destructive Git
+  actions without explicit user or HQ command.
+- Keep code, runtime contracts, UI copy, localization dictionaries, package
+  metadata, installer artifacts, and GitHub auth storage untouched.
+
+Current blocker:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh` is not authenticated.
+- GitHub connector remains read-only and cannot create PRs.
+
+Agent assignments:
+
+- Runtime A28: validate triage rules for runtime PR failures: pytest/evals/ruff,
+  shared TypeScript escalation, flat continuation metadata, no command-chip or
+  structured-chat runtime schema coupling, and no out-of-order runtime fixes.
+- Desktop UX U28: validate UI/renderer triage rules: renderer isolation grep,
+  strict grep, localized UI evidence, command chip keyboard smoke,
+  accessibility/focus, browser-fallback caveat, and no raw renderer
+  Node/Electron/shell/git access.
+- Release R28: validate GitHub checks triage, retargeting, package or
+  release-owned failures, checksum/package criteria, public beta blockers, and
+  board updates.
+- QA Q28: validate failing gate handling, review comment handling,
+  no-unrelated-artifacts policy, no-secrets policy, i18n 261/4, renderer
+  isolation/strict grep, docs-only gates, stop rules, and no destructive Git
+  operations.
+
+Merge gates:
+
+- `git diff --check`
+- `npm run i18n:check`
+
+Primary output:
+
+- `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md`

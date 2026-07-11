@@ -11,6 +11,8 @@ Use it with:
 - `docs/SEQUENTIAL_PR_PACKETS.md` for PR titles and bodies.
 - `docs/PR_MERGE_EXECUTION_BOARD.md` for live PR status, gates, signoffs, and
   rollback tracking.
+- `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md` for handling review comments and
+  failing checks after PR opening.
 
 ## Current Blocker
 

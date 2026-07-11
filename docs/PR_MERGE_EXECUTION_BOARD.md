@@ -10,6 +10,8 @@ Use this file together with:
 - `docs/STACKED_PR_PLAN.md` for branch order and compare URLs.
 - `docs/SEQUENTIAL_PR_PACKETS.md` for ready-to-copy PR titles and bodies.
 - `docs/GITHUB_PR_AUTH_RUNBOOK.md` for collaborator auth and safe PR opening.
+- `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md` for review comments, failing checks,
+  retargeting, and merge blockers after PR opening.
 - `docs/STACK_MERGE_READINESS.md` for final gate and rollback context.
 
 ## Current State
