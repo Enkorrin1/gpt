@@ -29,6 +29,7 @@ import {
   Slash,
   Square,
   TerminalSquare,
+  UploadCloud,
   Workflow,
   X,
   Zap
@@ -65,6 +66,14 @@ import { buildResumePrompt, getResumableRunState } from "./agentResume";
 
 type RightTab = "diff" | "github";
 type DiffViewMode = "unified" | "split";
+
+interface ComposerCommandChip {
+  command: AutomationCommand;
+  enabled: boolean;
+  Icon: typeof TerminalSquare;
+  label: string;
+  title: string;
+}
 
 interface TimelineItem {
   id: string;
@@ -1120,6 +1129,63 @@ export function App() {
       !needsTaskBranch &&
       !isCommitAndPushing
   );
+  const composerCommandChips: ComposerCommandChip[] = [
+    {
+      command: "runTests",
+      enabled: Boolean(activeTask && !isRunning),
+      Icon: TerminalSquare,
+      label: t("commandChips.runTests"),
+      title: !activeTask
+        ? t("automation.taskMissingForCommand")
+        : isRunning
+          ? t("automation.runTestsBusy")
+          : t("commandChips.runTestsHint")
+    },
+    {
+      command: "commit",
+      enabled: canCommitTask,
+      Icon: CheckCircle2,
+      label: t("commandChips.commit"),
+      title: !activeTask
+        ? t("automation.taskMissingForCommand")
+        : canCommitTask
+          ? t("commandChips.commitHint")
+          : t("automation.commitCommandBlocked")
+    },
+    {
+      command: "push",
+      enabled: canPushTask,
+      Icon: UploadCloud,
+      label: t("commandChips.push"),
+      title: !activeTask
+        ? t("automation.taskMissingForCommand")
+        : canPushTask
+          ? t("commandChips.pushHint")
+          : t("automation.pushCommandBlocked")
+    },
+    {
+      command: "createPr",
+      enabled: canCreatePr,
+      Icon: GitPullRequest,
+      label: t("commandChips.createPr"),
+      title: !activeTask
+        ? t("automation.taskMissingForCommand")
+        : canCreatePr
+          ? t("commandChips.createPrHint")
+          : t("automation.createPrCommandBlocked")
+    },
+    {
+      command: "commitAndPush",
+      enabled: canCommitAndPush,
+      Icon: Zap,
+      label: t("commandChips.commitAndPush"),
+      title: !activeTask
+        ? t("automation.taskMissing")
+        : canCommitAndPush
+          ? t("commandChips.commitAndPushHint")
+          : t("automation.commitPushCommandBlocked")
+    }
+  ];
   const taskBranchReady =
     Boolean(pullRequestReadiness?.headBranch) &&
     !needsTaskBranch &&
@@ -2336,16 +2402,34 @@ export function App() {
           </div>
 
           <div className="agent-composer">
-            <input value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder={t("composer.askPlaceholder")} />
-            <button type="button" aria-label="@ mention">
-              <AtSign size={15} />
-            </button>
-            <button type="button" aria-label="Slash command">
-              <Slash size={15} />
-            </button>
-            <button className="send-button" type="button" onClick={isRunning ? stopRun : startRun}>
-              {isRunning ? <Square size={14} /> : <Send size={15} />}
-            </button>
+            <div className="composer-command-strip" role="group" aria-label={t("commandChips.groupLabel")}>
+              {composerCommandChips.map(({ command, enabled, Icon, label, title }) => (
+                <button
+                  key={command}
+                  className={`command-chip ${enabled ? "" : "is-disabled"}`}
+                  type="button"
+                  aria-disabled={!enabled}
+                  aria-label={title}
+                  title={title}
+                  onClick={() => void runAutomationCommand(command)}
+                >
+                  <Icon size={13} />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="composer-input-row">
+              <input value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder={t("composer.askPlaceholder")} />
+              <button type="button" aria-label="@ mention">
+                <AtSign size={15} />
+              </button>
+              <button type="button" aria-label="Slash command">
+                <Slash size={15} />
+              </button>
+              <button className="send-button" type="button" onClick={isRunning ? stopRun : startRun}>
+                {isRunning ? <Square size={14} /> : <Send size={15} />}
+              </button>
+            </div>
           </div>
         </section>
 

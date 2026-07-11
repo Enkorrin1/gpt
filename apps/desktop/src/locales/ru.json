@@ -78,6 +78,19 @@
     "label": "Задача для агента",
     "placeholder": "Реализуй следующий MVP-срез и держи изменения в рамках задачи."
   },
+  "commandChips": {
+    "commit": "Commit",
+    "commitAndPush": "Commit & Push",
+    "commitAndPushHint": "Создать commit по проверенным изменениям и отправить рабочую ветку.",
+    "commitHint": "Создать commit по проверенным изменениям с сохранённым черновиком.",
+    "createPr": "PR",
+    "createPrHint": "Создать pull request, когда GitHub-проверки готовности пройдены.",
+    "groupLabel": "Быстрые команды",
+    "push": "Push",
+    "pushHint": "Отправить сохранённый commit задачи.",
+    "runTests": "Тесты",
+    "runTestsHint": "Запустить тесты для выбранной задачи."
+  },
   "diff": {
     "after": "После",
     "before": "До",

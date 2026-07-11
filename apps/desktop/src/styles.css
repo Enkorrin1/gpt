@@ -717,7 +717,7 @@ button {
 
 .execution-panel {
   display: grid;
-  grid-template-rows: 52px minmax(0, 1fr) 72px;
+  grid-template-rows: 52px minmax(0, 1fr) 112px;
 }
 
 .execution-header {
@@ -1111,9 +1111,7 @@ button {
 
 .agent-composer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 28px 28px 34px;
   gap: 8px;
-  align-items: center;
   margin: 8px 14px 14px;
   padding: 10px 10px 10px 14px;
   background: var(--panel-soft);
@@ -1121,7 +1119,59 @@ button {
   border-radius: var(--radius);
 }
 
-.agent-composer input {
+.composer-command-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.command-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  align-items: center;
+  max-width: 142px;
+  min-height: 28px;
+  padding: 0 9px;
+  color: #c5d1e1;
+  font-size: 12px;
+  font-weight: 690;
+  line-height: 1;
+  background: #121b27;
+}
+
+.command-chip:hover {
+  border-color: rgba(47, 129, 247, 0.58);
+  background: #162131;
+}
+
+.command-chip.is-disabled {
+  color: #778394;
+  background: rgba(17, 24, 33, 0.58);
+  border-color: rgba(48, 57, 73, 0.7);
+}
+
+.command-chip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.composer-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px 28px 34px;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.composer-input-row input {
   min-width: 0;
   height: 34px;
   color: var(--text);
@@ -1130,11 +1180,11 @@ button {
   outline: none;
 }
 
-.agent-composer input::placeholder {
+.composer-input-row input::placeholder {
   color: #8b96a8;
 }
 
-.agent-composer button {
+.composer-input-row button {
   display: grid;
   height: 28px;
   place-items: center;

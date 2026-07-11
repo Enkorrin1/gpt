@@ -547,3 +547,53 @@ Merge gates:
 - `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`
 - `npm run agent:evals`
 - `npm audit --audit-level=moderate`
+
+## Wave 19: Composer Command Affordances
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Current stack:
+
+1. `codex/beta-safety-release`
+2. `codex/runtime-redaction-harness`
+3. `codex/runtime-status-events`
+4. `codex/runtime-path-policy`
+5. `codex/runtime-resume-contract`
+6. `codex/desktop-blocked-mapping`
+7. `codex/renderer-blocked-resume`
+8. `codex/blocked-run-continue`
+9. `codex/structured-chat-commands`
+10. `codex/command-affordance-chips`
+
+Scope:
+
+- Make structured composer commands discoverable with compact action chips:
+  run tests, commit, push, create PR, and commit & push.
+- Route every chip through the existing renderer command dispatcher only.
+- Keep the chips visually honest: blocked actions look muted, but clicking them still surfaces
+  the existing localized blocker message.
+- Preserve existing safety gates: active-run guard, commit draft/review gate, dirty-tree guard,
+  default-branch/task-branch guard, GitHub auth/readiness guard, and preload IPC boundary.
+- Add no runtime schema, packaging, installer, or GitHub auth changes in this slice.
+
+Agent assignments:
+
+- Runtime A19: confirm no runtime contract change is needed and `run tests` still uses the
+  existing desktop run path with `runTests=true`.
+- Desktop UX U19: review composer density, wrapping, labels, and disabled/blocked affordances
+  across the main locales.
+- Release R19: confirm this renderer/localization slice does not require package rebuild or
+  installer checksum refresh.
+- QA Q19: verify i18n completeness, negative guard behavior, renderer Node API isolation, and
+  full gate pass before merge.
+
+Merge gates:
+
+- `npm run i18n:check`
+- `npm run typecheck`
+- `npm run test`
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`
+- `npm run agent:evals`
+- `npm audit --audit-level=moderate`
+- `git diff --check`
+- Renderer isolation grep for direct Node/Electron APIs in `apps/desktop/src`

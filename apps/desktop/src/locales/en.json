@@ -78,6 +78,19 @@
     "label": "Task prompt",
     "placeholder": "Implement the next MVP slice and keep changes scoped."
   },
+  "commandChips": {
+    "commit": "Commit",
+    "commitAndPush": "Commit & Push",
+    "commitAndPushHint": "Commit reviewed work and push the task branch.",
+    "commitHint": "Commit the reviewed changes with the saved draft.",
+    "createPr": "PR",
+    "createPrHint": "Create a pull request when GitHub readiness is clear.",
+    "groupLabel": "Command shortcuts",
+    "push": "Push",
+    "pushHint": "Push the saved task commit.",
+    "runTests": "Tests",
+    "runTestsHint": "Run tests for the selected task."
+  },
   "diff": {
     "after": "After",
     "before": "Before",

@@ -78,6 +78,19 @@
     "label": "Tarefa para o agente",
     "placeholder": "Implemente o próximo recorte do MVP e mantenha as mudanças focadas."
   },
+  "commandChips": {
+    "commit": "Commit",
+    "commitAndPush": "Commit e push",
+    "commitAndPushHint": "Faça commit do trabalho revisado e envie a branch da tarefa.",
+    "commitHint": "Faça commit das mudanças revisadas com o rascunho salvo.",
+    "createPr": "PR",
+    "createPrHint": "Crie um pull request quando a prontidão do GitHub estiver limpa.",
+    "groupLabel": "Comandos rápidos",
+    "push": "Push",
+    "pushHint": "Envie o commit salvo da tarefa.",
+    "runTests": "Testes",
+    "runTestsHint": "Execute os testes da tarefa selecionada."
+  },
   "diff": {
     "after": "Depois",
     "before": "Antes",
