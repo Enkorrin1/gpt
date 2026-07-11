@@ -911,3 +911,47 @@ Merge gates:
 Primary output:
 
 - `docs/STACKED_PR_PLAN.md`
+
+## Wave 25: Sequential PR Body Packets
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Scope:
+
+- Add ready-to-copy PR titles, bodies, verification lists, review focus, and
+  rollback notes for each branch in the sequential PR queue.
+- Link the packet from the sequential PR plan, aggregate PR-opening handoff, and
+  stack merge readiness packet.
+- Keep code, runtime contracts, UI copy, localization dictionaries, package
+  metadata, installer artifacts, and GitHub auth storage untouched.
+
+Current blocker:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh` is not authenticated.
+- GitHub connector remains read-only and cannot create PRs.
+
+Agent assignments:
+
+- Runtime A25: validate packet wording for PRs 2-6: redaction harness,
+  retry/status events, path policy, flat resumable continuation metadata, desktop
+  blocked mapping after runtime contract, and runtime gates.
+- Desktop UX U25: validate packet wording for PRs 7-11 and 13: blocked/resume,
+  guarded Continue, structured commands, command chips, chip state model,
+  localized keyboard smoke, accessibility, and renderer isolation.
+- Release R25: validate PR title/body templates, sequential versus stacked
+  wording, package rebuild/checksum criteria, public beta blockers, and final
+  docs branch handling.
+- QA Q25: validate gate blocks and safety caveats: permission blocker,
+  no-unrelated-artifacts policy, i18n 261/4 across `ru/en/es/pt-BR`, renderer
+  isolation grep, strict grep, browser-fallback smoke caveat, and rollback
+  boundaries.
+
+Merge gates:
+
+- `git diff --check`
+- `npm run i18n:check`
+
+Primary output:
+
+- `docs/SEQUENTIAL_PR_PACKETS.md`

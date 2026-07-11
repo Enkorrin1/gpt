@@ -32,6 +32,9 @@ Alternative stacked-review strategy:
 The preferred strategy is safer for this project because local `main` is still
 small and every branch already exists on `origin`.
 
+Use `docs/SEQUENTIAL_PR_PACKETS.md` for ready-to-copy PR titles, bodies, review
+focus, verification lists, and rollback notes for each branch in this queue.
+
 ## Sequential PR Queue
 
 | Order | Head branch | Base | Owner | Purpose | Required gates |
@@ -50,6 +53,10 @@ small and every branch already exists on `origin`.
 | 12 | `codex/stack-merge-readiness` | `main` after 11 | HQ + Release + QA | Merge readiness packet | `git diff --check`, i18n |
 | 13 | `codex/native-chip-keyboard-smoke` | `main` after 12 | Desktop UX + QA | Initial locale, localized chip keyboard smoke, PR handoff packet | full gate set, built-renderer smoke |
 | 14 | `codex/sequential-pr-plan` | `main` after 13 | HQ + Release + QA | Sequential PR plan and review split | docs gates |
+
+Wave 25 adds an optional docs-only tail branch,
+`codex/sequential-pr-packets`, on top of `codex/sequential-pr-plan`. It can be
+folded into PR 14 or opened last with docs-only gates.
 
 ## Manual PR URLs
 
@@ -70,6 +77,10 @@ a time after each prior merge:
 12. `https://github.com/Enkorrin1/gpt/compare/main...codex/stack-merge-readiness?quick_pull=1`
 13. `https://github.com/Enkorrin1/gpt/compare/main...codex/native-chip-keyboard-smoke?quick_pull=1`
 14. `https://github.com/Enkorrin1/gpt/compare/main...codex/sequential-pr-plan?quick_pull=1`
+
+Optional docs tail:
+
+- `https://github.com/Enkorrin1/gpt/compare/main...codex/sequential-pr-packets?quick_pull=1`
 
 After each merge, refresh the next comparison URL so GitHub compares against the
 updated `main`.
@@ -92,6 +103,10 @@ the base:
 13. `https://github.com/Enkorrin1/gpt/compare/codex/stack-merge-readiness...codex/native-chip-keyboard-smoke?quick_pull=1`
 14. `https://github.com/Enkorrin1/gpt/compare/codex/native-chip-keyboard-smoke...codex/sequential-pr-plan?quick_pull=1`
 
+Optional docs tail:
+
+- `https://github.com/Enkorrin1/gpt/compare/codex/sequential-pr-plan...codex/sequential-pr-packets?quick_pull=1`
+
 ## `gh` Commands After Auth
 
 After `gh auth login` succeeds with a collaborator account, create draft PRs one
@@ -102,7 +117,8 @@ gh pr create --draft --base main --head codex/beta-safety-release --title "Prepa
 ```
 
 For later branches, replace `--head` and title using the queue above after the
-previous PR merges.
+previous PR merges. Use `docs/SEQUENTIAL_PR_PACKETS.md` for the per-branch PR
+body instead of this plan when opening sequential PRs.
 
 Do not create all sequential PRs against `main` at once unless reviewers accept
 the noisy diffs caused by stacked branch ancestry.

@@ -38,6 +38,7 @@ whole stack into one reviewed PR:
 12. `codex/stack-merge-readiness` - docs-only packet branch
 13. `codex/native-chip-keyboard-smoke` - native-language keyboard smoke branch
 14. `codex/sequential-pr-plan` - sequential PR split plan branch
+15. `codex/sequential-pr-packets` - optional docs-only PR body packet branch
 
 Do not merge a later branch before its base branch unless the whole stack is
 reviewed and merged as one PR.
@@ -141,6 +142,13 @@ Wave 24 sequential PR status:
 - Release recommends the aggregate PR as review-only.
 - Use `docs/STACKED_PR_PLAN.md` to open and merge smaller sequential PRs before
   merging into `main`.
+
+Wave 25 sequential packet status:
+
+- Use `docs/SEQUENTIAL_PR_PACKETS.md` for ready-to-copy titles, bodies,
+  verification lists, review focus, and rollback notes for each sequential PR.
+- The packet branch is docs-only and can merge last or be folded into the final
+  sequential-plan PR.
 
 ## PR Packet
 
