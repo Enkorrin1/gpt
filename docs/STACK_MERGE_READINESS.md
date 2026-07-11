@@ -36,6 +36,7 @@ whole stack into one reviewed PR:
 10. `codex/command-affordance-chips` - `7501b51`
 11. `codex/command-chip-state-model` - `353eb93`
 12. `codex/stack-merge-readiness` - docs-only packet branch
+13. `codex/native-chip-keyboard-smoke` - native-language keyboard smoke branch
 
 Do not merge a later branch before its base branch unless the whole stack is
 reviewed and merged as one PR.
@@ -58,6 +59,9 @@ reviewed and merged as one PR.
 - QA/i18n/Security: accepted the full gate pass through Wave 20. Remaining
   non-blocking follow-up is native-language/keyboard smoke for the command chip
   copy and focus behavior.
+- Wave 22 closes the native-language keyboard smoke follow-up by loading
+  `ru/en/es/pt-BR` through stored locale preference and checking command chip
+  keyboard focus, accessible titles, and layout bounds in the built renderer.
 
 ## Required Gates Before PR Or Merge
 
@@ -102,6 +106,25 @@ Wave 20 passed on `codex/command-chip-state-model`:
 
 Wave 21 is docs-only. Its local gate is `git diff --check`; the full gate set
 above remains the PR/merge gate.
+
+Wave 22 adds initial-locale coverage and built-renderer keyboard smoke for
+command chips across `ru/en/es/pt-BR`; it still does not require package rebuild
+or installer checksum refresh.
+
+Wave 22 evidence:
+
+- `npm --workspace apps/desktop run test -- i18n`: 4 tests passed.
+- `npm --workspace apps/desktop run build`: passed.
+- Built-renderer Chrome smoke passed for `en`, `ru`, `es`, and `pt-BR` at
+  `1240x760` and `720x760`.
+- Smoke checked `html lang`, 5 command chips per locale, localized group labels,
+  matching `title`/`aria-label`, valid `ready`/`blocked` states, keyboard focus,
+  Enter/Space activation, chip bounds inside the composer strip, and no console
+  errors.
+- Additional Tab-order smoke reached all five chips in stable order for every
+  locale and viewport.
+- This smoke uses the built renderer in browser fallback mode; it does not claim
+  packaged Electron shell coverage.
 
 ## PR Packet
 

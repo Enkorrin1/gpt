@@ -706,3 +706,78 @@ Merge gates:
 Primary output:
 
 - `docs/STACK_MERGE_READINESS.md`
+
+## Wave 22: Native-Language Command Chip Keyboard Smoke
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Current stack:
+
+1. `codex/beta-safety-release`
+2. `codex/runtime-redaction-harness`
+3. `codex/runtime-status-events`
+4. `codex/runtime-path-policy`
+5. `codex/runtime-resume-contract`
+6. `codex/desktop-blocked-mapping`
+7. `codex/renderer-blocked-resume`
+8. `codex/blocked-run-continue`
+9. `codex/structured-chat-commands`
+10. `codex/command-affordance-chips`
+11. `codex/command-chip-state-model`
+12. `codex/stack-merge-readiness`
+13. `codex/native-chip-keyboard-smoke`
+
+Scope:
+
+- Close the Wave 21 UX/QA follow-up for native-language keyboard smoke across
+  `ru`, `en`, `es`, and `pt-BR`.
+- Add a small initial-locale helper so browser smoke can load each locale through
+  stored user preference without adding new UI strings.
+- Verify command chips remain keyboard-focusable, localized, and inside the
+  composer at desktop and narrower widths.
+- Keep runtime contracts, IPC paths, package metadata, installer artifacts, and
+  GitHub auth untouched.
+
+Agent assignments:
+
+- Runtime A22: confirm this remains no-runtime/no-schema work and that keyboard
+  activation still routes through existing guarded desktop actions.
+- Desktop UX U22: review the keyboard smoke criteria: focus order, visible
+  focus, Enter/Space activation, localized accessible names, and overflow.
+- Release R22: confirm no package rebuild, installer checksum refresh, or
+  release artifact change is required.
+- QA Q22: validate i18n coverage, renderer isolation, full gates, and browser
+  smoke evidence before merge.
+
+Merge gates:
+
+- `npm --workspace apps/desktop run test -- i18n`
+- `npm run i18n:check`
+- `npm run typecheck`
+- `npm run test`
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest agent/tests`
+- `npm run agent:evals`
+- `npm audit --audit-level=moderate`
+- `git diff --check`
+- Renderer isolation grep for direct Node/Electron APIs in `apps/desktop/src`
+- Built-renderer Chrome smoke across `ru/en/es/pt-BR` at `1240x760` and a
+  narrower viewport.
+
+Wave 22 evidence:
+
+- Initial locale now resolves from stored user preference first, then browser
+  languages, with English fallback.
+- `document.documentElement.lang` follows the resolved locale.
+- Focused Vitest coverage verifies locale normalization, stored preference,
+  blocked storage fallback, and unsupported-locale fallback.
+- Built-renderer Chrome smoke passed for `en`, `ru`, `es`, and `pt-BR` at
+  `1240x760` and `720x760`.
+- Smoke checked 5 command chips per locale, localized group labels, non-empty
+  `title`/`aria-label`, matching `title` and `aria-label`, `ready`/`blocked`
+  state markers, keyboard focus, Enter/Space activation, layout bounds, and no
+  console errors.
+- Additional Tab-order smoke reached all five chips in stable order for every
+  locale and viewport.
+- Smoke ran against the built renderer in browser fallback mode; Electron shell,
+  native menu, and packaged-app behavior remain covered by the broader release
+  gates rather than this specific keyboard pass.
