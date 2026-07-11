@@ -8,7 +8,8 @@ beta-hardening stack.
 For the safer pre-merge split recommended by Release, use
 `docs/STACKED_PR_PLAN.md`. For ready-to-copy titles and bodies for each
 sequential PR, use `docs/SEQUENTIAL_PR_PACKETS.md`. For live PR number, gate,
-signoff, and merge tracking, use `docs/PR_MERGE_EXECUTION_BOARD.md`.
+signoff, and merge tracking, use `docs/PR_MERGE_EXECUTION_BOARD.md`. For
+collaborator auth and safe PR opening, use `docs/GITHUB_PR_AUTH_RUNBOOK.md`.
 
 ## Current Status
 
@@ -16,6 +17,7 @@ signoff, and merge tracking, use `docs/PR_MERGE_EXECUTION_BOARD.md`.
 - Latest HQ planning branch: `codex/sequential-pr-plan`
 - Latest HQ packet branch: `codex/sequential-pr-packets`
 - Latest HQ execution-board branch: `codex/pr-merge-execution-board`
+- Latest HQ auth-runbook branch: `codex/github-auth-pr-runbook`
 - Use `codex/sequential-pr-plan` for an aggregate review PR that includes the
   Wave 24 split plan, or `codex/native-chip-keyboard-smoke` for the code/smoke
   stack without the extra planning document.
@@ -23,6 +25,8 @@ signoff, and merge tracking, use `docs/PR_MERGE_EXECUTION_BOARD.md`.
   plan, or fold it into the final planning PR.
 - Use `codex/pr-merge-execution-board` only as the final docs-tail PR or fold it
   into the final planning/packet PR.
+- Use `codex/github-auth-pr-runbook` only as the final docs-tail PR or fold it
+  into the final planning/packet/execution-board PR.
 - Code/smoke head: `2434a25 Add localized command chip keyboard smoke`
 - Current PR head also includes this PR-opening handoff packet. Run
   `git log -1 --oneline` before opening the PR if an exact latest SHA is needed.

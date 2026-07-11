@@ -1002,3 +1002,51 @@ Merge gates:
 Primary output:
 
 - `docs/PR_MERGE_EXECUTION_BOARD.md`
+
+## Wave 27: GitHub PR Auth Runbook
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Scope:
+
+- Add a safe collaborator-auth runbook for opening the sequential PR queue after
+  GitHub auth or collaborator access is available.
+- Document accepted unblock paths: signed-in GitHub web UI, local `gh auth
+  login`, or connector collaborator access.
+- Define no-secret handling for tokens, env files, auth output, screenshots,
+  docs, PR bodies, and chat.
+- Define local `gh` verification, pre-open scope checks, first PR smoke,
+  web-UI fallback, board update flow, gates, package criteria, stop rules, and
+  owner assignments.
+- Keep code, runtime contracts, UI copy, localization dictionaries, package
+  metadata, installer artifacts, and GitHub auth storage untouched.
+
+Current blocker:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh` is not authenticated.
+- GitHub connector remains read-only and cannot create PRs.
+
+Agent assignments:
+
+- Runtime A27: validate runtime PR order and gates remain intact: pytest, agent
+  evals, ruff, shared TypeScript escalation, flat continuation metadata, and no
+  command-chip/runtime schema coupling.
+- Desktop UX U27: validate UI PR order and evidence expectations remain intact:
+  renderer isolation, localized UI evidence, command chip keyboard smoke, and
+  browser-fallback-not-packaged-Electron caveat.
+- Release R27: validate auth unblock paths, `gh` and web UI flow, no-secret
+  handling, one-at-a-time versus stacked review guidance, board updates, package
+  rebuild/checksum criteria, and public beta blockers.
+- QA Q27: validate no-token storage, no-unrelated-artifacts checks, gate
+  evidence before merge, i18n 261/4, renderer isolation/strict grep, docs-only
+  gates, and stop rules.
+
+Merge gates:
+
+- `git diff --check`
+- `npm run i18n:check`
+
+Primary output:
+
+- `docs/GITHUB_PR_AUTH_RUNBOOK.md`

@@ -40,6 +40,7 @@ whole stack into one reviewed PR:
 14. `codex/sequential-pr-plan` - sequential PR split plan branch
 15. `codex/sequential-pr-packets` - optional docs-only PR body packet branch
 16. `codex/pr-merge-execution-board` - optional docs-only live PR status board
+17. `codex/github-auth-pr-runbook` - optional docs-only auth and PR opening runbook
 
 Do not merge a later branch before its base branch unless the whole stack is
 reviewed and merged as one PR.
@@ -158,6 +159,14 @@ Wave 26 execution-board status:
   control.
 - The execution-board branch is docs-only and can merge last or be folded into
   the final docs-tail PR.
+
+Wave 27 auth-runbook status:
+
+- Use `docs/GITHUB_PR_AUTH_RUNBOOK.md` to unblock collaborator auth, verify
+  `gh` or web UI permissions, open the first PR safely, and update the execution
+  board without storing secrets.
+- The auth-runbook branch is docs-only and can merge last or be folded into the
+  final docs-tail PR.
 
 ## PR Packet
 

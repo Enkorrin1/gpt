@@ -9,6 +9,7 @@ Use this file together with:
 
 - `docs/STACKED_PR_PLAN.md` for branch order and compare URLs.
 - `docs/SEQUENTIAL_PR_PACKETS.md` for ready-to-copy PR titles and bodies.
+- `docs/GITHUB_PR_AUTH_RUNBOOK.md` for collaborator auth and safe PR opening.
 - `docs/STACK_MERGE_READINESS.md` for final gate and rollback context.
 
 ## Current State
@@ -23,7 +24,8 @@ Use this file together with:
   create PRs because it was not a collaborator.
 
 Current operating mode: branches are pushed, PR opening is blocked by GitHub
-auth/collaborator access.
+auth/collaborator access. Use `docs/GITHUB_PR_AUTH_RUNBOOK.md` when auth becomes
+available.
 
 ## Status Legend
 
