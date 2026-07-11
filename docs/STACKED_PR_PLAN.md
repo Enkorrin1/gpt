@@ -34,6 +34,8 @@ small and every branch already exists on `origin`.
 
 Use `docs/SEQUENTIAL_PR_PACKETS.md` for ready-to-copy PR titles, bodies, review
 focus, verification lists, and rollback notes for each branch in this queue.
+Use `docs/PR_MERGE_EXECUTION_BOARD.md` as the live status board after PR
+opening starts.
 
 ## Sequential PR Queue
 
@@ -57,6 +59,8 @@ focus, verification lists, and rollback notes for each branch in this queue.
 Wave 25 adds an optional docs-only tail branch,
 `codex/sequential-pr-packets`, on top of `codex/sequential-pr-plan`. It can be
 folded into PR 14 or opened last with docs-only gates.
+Wave 26 adds another docs-only tail branch, `codex/pr-merge-execution-board`,
+for live PR status tracking; fold it into the final docs tail or open it last.
 
 ## Manual PR URLs
 
@@ -81,6 +85,7 @@ a time after each prior merge:
 Optional docs tail:
 
 - `https://github.com/Enkorrin1/gpt/compare/main...codex/sequential-pr-packets?quick_pull=1`
+- `https://github.com/Enkorrin1/gpt/compare/main...codex/pr-merge-execution-board?quick_pull=1`
 
 After each merge, refresh the next comparison URL so GitHub compares against the
 updated `main`.
@@ -106,6 +111,7 @@ the base:
 Optional docs tail:
 
 - `https://github.com/Enkorrin1/gpt/compare/codex/sequential-pr-plan...codex/sequential-pr-packets?quick_pull=1`
+- `https://github.com/Enkorrin1/gpt/compare/codex/sequential-pr-packets...codex/pr-merge-execution-board?quick_pull=1`
 
 ## `gh` Commands After Auth
 

@@ -5,6 +5,9 @@ Last sync: 2026-07-11 Europe/Minsk.
 This file contains ready-to-copy title and body text for the sequential PR
 queue in `docs/STACKED_PR_PLAN.md`.
 
+Use `docs/PR_MERGE_EXECUTION_BOARD.md` to track actual PR numbers, gate results,
+owner signoffs, merge status, and blockers after PR opening starts.
+
 ## Current Blocker
 
 - Public GitHub repository view shows `Pull requests 0`.

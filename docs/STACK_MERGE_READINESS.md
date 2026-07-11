@@ -39,6 +39,7 @@ whole stack into one reviewed PR:
 13. `codex/native-chip-keyboard-smoke` - native-language keyboard smoke branch
 14. `codex/sequential-pr-plan` - sequential PR split plan branch
 15. `codex/sequential-pr-packets` - optional docs-only PR body packet branch
+16. `codex/pr-merge-execution-board` - optional docs-only live PR status board
 
 Do not merge a later branch before its base branch unless the whole stack is
 reviewed and merged as one PR.
@@ -149,6 +150,14 @@ Wave 25 sequential packet status:
   verification lists, review focus, and rollback notes for each sequential PR.
 - The packet branch is docs-only and can merge last or be folded into the final
   sequential-plan PR.
+
+Wave 26 execution-board status:
+
+- Use `docs/PR_MERGE_EXECUTION_BOARD.md` after PR opening starts to track PR
+  numbers, gate evidence, owner signoffs, merge status, stop rules, and rollback
+  control.
+- The execution-board branch is docs-only and can merge last or be folded into
+  the final docs-tail PR.
 
 ## PR Packet
 

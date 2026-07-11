@@ -955,3 +955,50 @@ Merge gates:
 Primary output:
 
 - `docs/SEQUENTIAL_PR_PACKETS.md`
+
+## Wave 26: PR Merge Execution Board
+
+Last sync: 2026-07-11 Europe/Minsk.
+
+Scope:
+
+- Add a live execution board for opening, reviewing, gating, approving,
+  merging, and rolling back the sequential PR queue.
+- Track each branch's PR status, PR URL, gate record, owners, preferred base,
+  stacked-review base, and next action.
+- Define stop rules for auth blockers, wrong bases, failing gates, schema drift,
+  renderer isolation regressions, missing localization, unrelated artifacts, and
+  browser-fallback smoke misuse.
+- Keep code, runtime contracts, UI copy, localization dictionaries, package
+  metadata, installer artifacts, and GitHub auth storage untouched.
+
+Current blocker:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh` is not authenticated.
+- GitHub connector remains read-only and cannot create PRs.
+
+Agent assignments:
+
+- Runtime A26: validate runtime signoff tracking for PRs 2-6, dependency order,
+  runtime gates, shared TypeScript escalation, flat continuation metadata, and
+  the rule that later desktop PRs do not merge before the runtime contract.
+- Desktop UX U26: validate UX signoff tracking and evidence for PRs 7-11 and
+  13: blocked/resume UI, guarded Continue, structured commands, command chips,
+  chip state accessibility, localized keyboard smoke, renderer isolation, and
+  browser-fallback caveat.
+- Release R26: validate PR opening state tracking, collaborator/auth blocker,
+  one-at-a-time versus stacked-review handling, package rebuild/checksum
+  criteria, final docs-tail handling, and public beta blockers.
+- QA Q26: validate gate recording, signoffs, no-unrelated-artifacts policy, i18n
+  261/4, renderer isolation grep/strict grep, docs-only gates, stop rules, and
+  rollback control.
+
+Merge gates:
+
+- `git diff --check`
+- `npm run i18n:check`
+
+Primary output:
+
+- `docs/PR_MERGE_EXECUTION_BOARD.md`
