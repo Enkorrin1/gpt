@@ -42,6 +42,7 @@ whole stack into one reviewed PR:
 16. `codex/pr-merge-execution-board` - optional docs-only live PR status board
 17. `codex/github-auth-pr-runbook` - optional docs-only auth and PR opening runbook
 18. `codex/pr-review-ci-triage` - optional docs-only review and CI triage runbook
+19. `codex/pr-opening-operator-queue` - optional docs-only authenticated PR opening queue
 
 Do not merge a later branch before its base branch unless the whole stack is
 reviewed and merged as one PR.
@@ -175,6 +176,14 @@ Wave 28 review/CI triage status:
   comments, failing checks, retargeting, owner routing, board updates, and stop
   rules without broad or destructive fixes.
 - The triage-runbook branch is docs-only and can merge last or be folded into
+  the final docs-tail PR.
+
+Wave 29 operator-queue status:
+
+- Use `docs/PR_OPENING_OPERATOR_QUEUE.md` when collaborator auth is available to
+  run the first PR smoke, choose one-at-a-time versus stacked-review bases, and
+  return PR URLs plus gate status to the execution board.
+- The operator-queue branch is docs-only and can merge last or be folded into
   the final docs-tail PR.
 
 ## PR Packet

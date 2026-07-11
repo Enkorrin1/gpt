@@ -13,6 +13,8 @@ Use it with:
   rollback tracking.
 - `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md` for handling review comments and
   failing checks after PR opening.
+- `docs/PR_OPENING_OPERATOR_QUEUE.md` for the exact first PR smoke, sequential
+  opening order, stacked-review bases, and board update packet after auth.
 
 ## Current Blocker
 

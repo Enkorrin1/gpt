@@ -7,6 +7,8 @@ queue in `docs/STACKED_PR_PLAN.md`.
 
 Use `docs/PR_MERGE_EXECUTION_BOARD.md` to track actual PR numbers, gate results,
 owner signoffs, merge status, and blockers after PR opening starts.
+Use `docs/PR_OPENING_OPERATOR_QUEUE.md` for the authenticated first PR smoke,
+one-at-a-time order, stacked-review bases, and board update packet.
 
 ## Current Blocker
 

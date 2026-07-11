@@ -12,6 +12,8 @@ signoff, and merge tracking, use `docs/PR_MERGE_EXECUTION_BOARD.md`. For
 collaborator auth and safe PR opening, use `docs/GITHUB_PR_AUTH_RUNBOOK.md`.
 For review comments and failing checks after PR opening, use
 `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md`.
+For the last-mile operator queue after auth, use
+`docs/PR_OPENING_OPERATOR_QUEUE.md`.
 
 ## Current Status
 
@@ -21,6 +23,7 @@ For review comments and failing checks after PR opening, use
 - Latest HQ execution-board branch: `codex/pr-merge-execution-board`
 - Latest HQ auth-runbook branch: `codex/github-auth-pr-runbook`
 - Latest HQ triage-runbook branch: `codex/pr-review-ci-triage`
+- Latest HQ operator-queue branch: `codex/pr-opening-operator-queue`
 - Use `codex/sequential-pr-plan` for an aggregate review PR that includes the
   Wave 24 split plan, or `codex/native-chip-keyboard-smoke` for the code/smoke
   stack without the extra planning document.
@@ -32,6 +35,8 @@ For review comments and failing checks after PR opening, use
   into the final planning/packet/execution-board PR.
 - Use `codex/pr-review-ci-triage` only as the final docs-tail PR or fold it
   into the final planning/packet/execution-board/auth-runbook PR.
+- Use `codex/pr-opening-operator-queue` only as the final docs-tail PR or fold
+  it into the final planning/packet/execution-board/auth-runbook/triage PR.
 - Code/smoke head: `2434a25 Add localized command chip keyboard smoke`
 - Current PR head also includes this PR-opening handoff packet. Run
   `git log -1 --oneline` before opening the PR if an exact latest SHA is needed.

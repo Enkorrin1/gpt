@@ -1098,3 +1098,46 @@ Merge gates:
 Primary output:
 
 - `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md`
+
+## Wave 29: PR Opening Operator Queue
+
+Last sync: 2026-07-12 Europe/Minsk.
+
+Scope:
+
+- Add the last-mile operator queue for opening the sequential PR stack after
+  collaborator-authenticated GitHub access is available.
+- Define the first PR smoke, one-at-a-time opening order, stacked-review bases,
+  board update packet, stop rules, and owner handoffs.
+- Keep code, runtime contracts, UI copy, localization dictionaries, package
+  metadata, installer artifacts, checksums, and GitHub auth storage untouched.
+
+Current blocker:
+
+- Public GitHub repository view shows `Pull requests 0`.
+- Local `gh` is not authenticated.
+- GitHub connector remains read-only and cannot create PRs.
+
+Agent assignments:
+
+- Runtime A29: be on-call for PRs 2-6 and PR 8 after PR URLs exist. Validate
+  runtime order, pytest/evals/ruff evidence, shared TypeScript escalation, flat
+  continuation metadata, and no command-chip/runtime schema coupling.
+- Desktop UX U29: be on-call for PRs 6-11 and PR 13 after PR URLs exist.
+  Validate renderer isolation/strict grep, localized UI evidence, command chip
+  keyboard/a11y/focus evidence, and browser-fallback caveat.
+- Release R29: own authenticated PR opening, first PR smoke, actual base/head
+  correctness, board row updates, transient CI classification, package/checksum
+  criteria, public beta blockers, and stopping if auth is still missing.
+- QA Q29: own queue-wide stop rules, no-secret/no-artifact policy, gate evidence,
+  review-state recording, i18n 261/4, renderer isolation, and no destructive Git
+  actions.
+
+Merge gates:
+
+- `git diff --check`
+- `npm run i18n:check`
+
+Primary output:
+
+- `docs/PR_OPENING_OPERATOR_QUEUE.md`

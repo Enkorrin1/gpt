@@ -12,6 +12,8 @@ Use it with:
   rollback tracking.
 - `docs/SEQUENTIAL_PR_PACKETS.md` for PR-specific scope and verification.
 - `docs/STACKED_PR_PLAN.md` for branch order and base/head strategy.
+- `docs/PR_OPENING_OPERATOR_QUEUE.md` for the exact order and board update
+  packet used immediately after auth.
 
 ## Current Blocker
 

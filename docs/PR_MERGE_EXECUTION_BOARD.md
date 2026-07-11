@@ -12,14 +12,17 @@ Use this file together with:
 - `docs/GITHUB_PR_AUTH_RUNBOOK.md` for collaborator auth and safe PR opening.
 - `docs/PR_REVIEW_CI_TRIAGE_RUNBOOK.md` for review comments, failing checks,
   retargeting, and merge blockers after PR opening.
+- `docs/PR_OPENING_OPERATOR_QUEUE.md` for the exact first PR smoke,
+  sequential order, stacked-review bases, and row update packet.
 - `docs/STACK_MERGE_READINESS.md` for final gate and rollback context.
 
 ## Current State
 
-- Current local branch: `codex/pr-merge-execution-board`.
+- Original board branch: `codex/pr-merge-execution-board`.
+- Latest docs-tail branch: `codex/pr-opening-operator-queue`.
 - Previous docs-tail branch: `codex/sequential-pr-packets` at `c463d00`.
-- All 15 `origin/codex/*` branches in this execution board exist locally as
-  remote branches.
+- Verify listed `origin/codex/*` branches with `git branch -r --list
+  "origin/codex/*"` before opening PRs.
 - Public GitHub repository view shows `Pull requests 0`.
 - Local `gh pr list` is blocked until `gh auth login` or `GH_TOKEN`.
 - GitHub connector was previously able to read the repository but could not
@@ -66,7 +69,10 @@ evidence, and owner signoffs recorded.
 | 13 | `codex/native-chip-keyboard-smoke` | `main` after 12 | `codex/stack-merge-readiness` | Desktop UX + QA | `Blocked: auth` | TBD | TBD | Open after readiness packet lands |
 | 14 | `codex/sequential-pr-plan` | `main` after 13 | `codex/native-chip-keyboard-smoke` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open after localized keyboard smoke lands |
 | 15 | `codex/sequential-pr-packets` | `main` after 14 | `codex/sequential-pr-plan` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into PR 14 |
-| 16 | `codex/pr-merge-execution-board` | `main` after 15 | `codex/sequential-pr-packets` | HQ + Release + QA | `Draft local` | TBD | Docs gates pending | Open last or fold into final docs tail |
+| 16 | `codex/pr-merge-execution-board` | `main` after 15 | `codex/sequential-pr-packets` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into final docs tail |
+| 17 | `codex/github-auth-pr-runbook` | `main` after 16 | `codex/pr-merge-execution-board` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into final docs tail |
+| 18 | `codex/pr-review-ci-triage` | `main` after 17 | `codex/github-auth-pr-runbook` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into final docs tail |
+| 19 | `codex/pr-opening-operator-queue` | `main` after 18 | `codex/pr-review-ci-triage` | HQ + Release + QA | `Blocked: auth` | TBD | TBD | Open last or fold into final docs tail |
 
 ## Opening Checklist
 
